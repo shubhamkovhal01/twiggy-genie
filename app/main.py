@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.cart import CartError, set_item, view_cart
 from app.db import engine
 from app.models import Base, Dish, Restaurant, User
 from app.safety import clean_allergens, why_blocked
@@ -140,3 +141,25 @@ def get_menu(
             if not why_blocked(d, r, user.diet, user.allergens)
         ],
     }
+
+
+class CartChange(BaseModel):
+    dish_id: str
+    quantity: int = 1  # the new quantity, 0 removes the dish
+
+
+@app.post("/api/cart/items")
+def change_cart(
+    change: CartChange,
+    user: User = Depends(current_user),
+    session: Session = Depends(get_session),
+):
+    try:
+        return set_item(session, user, change.dish_id, change.quantity)
+    except CartError as error:
+        raise HTTPException(409, str(error))
+
+
+@app.get("/api/cart")
+def get_cart(user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return view_cart(session, user)

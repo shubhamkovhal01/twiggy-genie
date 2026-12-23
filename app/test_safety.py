@@ -1,6 +1,8 @@
 from types import SimpleNamespace as Fake
 
-from app.safety import needs_extra_confirmation, why_blocked
+import pytest
+
+from app.safety import clean_allergens, needs_extra_confirmation, quantity_ok, why_blocked
 
 OPEN = Fake(name="Spice House", is_open=True)
 CLOSED = Fake(name="Spice House", is_open=False)
@@ -43,3 +45,18 @@ def test_unknown_diet_is_refused():
 def test_extra_confirmation_only_above_2000():
     assert not needs_extra_confirmation(2000)
     assert needs_extra_confirmation(2001)
+
+
+def test_known_allergens_are_cleaned():
+    assert clean_allergens([" Dairy", "egg", "dairy"]) == ["dairy", "egg"]
+
+
+def test_unknown_allergen_is_rejected():
+    with pytest.raises(ValueError):
+        clean_allergens(["nuts"])
+
+
+def test_quantity_limit():
+    assert quantity_ok(1) and quantity_ok(20)
+    assert not quantity_ok(0)
+    assert not quantity_ok(200)

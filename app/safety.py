@@ -29,3 +29,22 @@ def why_blocked(dish, restaurant, diet, allergens):
 
 def needs_extra_confirmation(total):
     return total > EXTRA_CONFIRM_ABOVE
+
+
+# Extra guardrails
+
+KNOWN_ALLERGENS = {"dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"}
+MAX_QUANTITY = 20  # per dish
+
+
+def clean_allergens(allergens):
+    """Accept only allergen names that exist in our data."""
+    cleaned = {a.strip().lower() for a in allergens}
+    unknown = cleaned - KNOWN_ALLERGENS
+    if unknown:
+        raise ValueError(f"unknown allergens: {', '.join(sorted(unknown))}")
+    return sorted(cleaned)
+
+
+def quantity_ok(quantity):
+    return 1 <= quantity <= MAX_QUANTITY

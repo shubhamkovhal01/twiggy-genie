@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.cart import CartError, set_item, view_cart
+from app import orders
 from app.db import engine
 from app.models import Base, Dish, Restaurant, User
 from app.safety import clean_allergens, why_blocked
@@ -163,3 +164,36 @@ def change_cart(
 @app.get("/api/cart")
 def get_cart(user: User = Depends(current_user), session: Session = Depends(get_session)):
     return view_cart(session, user)
+
+
+def run(action, *args):
+    """Run an order action and turn a refusal into a clear error."""
+    try:
+        return action(*args)
+    except orders.OrderError as error:
+        raise HTTPException(409, str(error))
+
+
+class PlaceOrder(BaseModel):
+    confirmation_id: str
+    confirm_large_order: bool = False
+
+
+@app.post("/api/orders/preview")
+def preview(user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return run(orders.preview_order, session, user)
+
+
+@app.post("/api/orders")
+def place(body: PlaceOrder, user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return run(orders.place_order, session, user, body.confirmation_id, body.confirm_large_order)
+
+
+@app.get("/api/orders/{order_id}")
+def track(order_id: str, user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return run(orders.track_order, session, user, order_id)
+
+
+@app.post("/api/orders/{order_id}/cancel")
+def cancel(order_id: str, user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return run(orders.cancel_order, session, user, order_id)

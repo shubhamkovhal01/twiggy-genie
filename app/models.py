@@ -58,3 +58,26 @@ class CartItem(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
     dish_id: Mapped[str] = mapped_column(ForeignKey("dishes.id"), primary_key=True)
     quantity: Mapped[int]
+
+
+class Confirmation(Base):
+    __tablename__ = "confirmations"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    cart_hash: Mapped[str]  # fingerprint of the cart the user saw
+    expires_at: Mapped[float]
+    used: Mapped[bool] = mapped_column(default=False)
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    restaurant_id: Mapped[str] = mapped_column(ForeignKey("restaurants.id"))
+    items: Mapped[list] = mapped_column(JSON)
+    total: Mapped[int]
+    address: Mapped[str]
+    created_at: Mapped[float]
+    cancelled: Mapped[bool] = mapped_column(default=False)

@@ -45,6 +45,5 @@ def clean_allergens(allergens):
         raise ValueError(f"unknown allergens: {', '.join(sorted(unknown))}")
     return sorted(cleaned)
 
-
 def quantity_ok(quantity):
-    return 1 <= quantity <= MAX_QUANTITY
+    return type(quantity) is int and 1 <= quantity <= MAX_QUANTITY

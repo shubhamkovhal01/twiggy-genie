@@ -60,3 +60,7 @@ def test_quantity_limit():
     assert quantity_ok(1) and quantity_ok(20)
     assert not quantity_ok(0)
     assert not quantity_ok(200)
+
+def test_quantity_must_be_a_whole_number():
+    assert not quantity_ok(True)
+    assert not quantity_ok(2.5)

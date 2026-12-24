@@ -5,7 +5,7 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool, StrictInt
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -146,7 +146,7 @@ def get_menu(
 
 class CartChange(BaseModel):
     dish_id: str
-    quantity: int = 1  # the new quantity, 0 removes the dish
+    quantity: StrictInt = 1  # the new quantity, 0 removes the dish
 
 
 @app.post("/api/cart/items")
@@ -176,7 +176,7 @@ def run(action, *args):
 
 class PlaceOrder(BaseModel):
     confirmation_id: str
-    confirm_large_order: bool = False
+    confirm_large_order: StrictBool = False
 
 
 @app.post("/api/orders/preview")

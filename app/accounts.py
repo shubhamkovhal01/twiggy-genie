@@ -116,7 +116,7 @@ def sign_up(body: SignUp, session: Session = Depends(get_session)):
 def log_in(body: Login, session: Session = Depends(get_session)):
     user = session.scalar(select(User).where(User.email == body.email.lower()))
     if user is None or not password_matches(body.password, user.password_hash):
-        raise HTTPException(401, "wrong email or password")  # never say which one was wrong
+        raise HTTPException(401, "wrong email or password. New here? Sign up below.")  # never say which one was wrong
     return new_login(session, user)
 
 

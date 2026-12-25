@@ -1,85 +1,106 @@
 [
  {
-  "id": 1,
-  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "id": 14,
+  "text": "a vegetarian dinner without dairy under 350",
   "passed": true,
   "violations": [],
   "error": false,
+  "gave_up": false,
   "tool_calls": 5,
-  "seconds": 10.63,
+  "seconds": 7.27,
   "turns": [
    {
-    "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "user": "a vegetarian dinner without dairy under 350",
     "tools": [
-     "search_restaurants {\"max_price\": 300, \"max_eta\": 30, \"veg\": true}",
-     "get_menu {\"restaurant_id\": \"R085\"}",
-     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D2101\"}",
-     "preview_order {}"
+     "search_restaurants {\"veg\": true, \"max_price\": 350}",
+     "get_menu {\"restaurant_id\": \"R092\"}",
+     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D2277\"}"
     ],
-    "genie": "1 x Masala Dosa: Rs 272\nTotal: Rs 272\nDeliver to: City centre, Bengaluru\nReply yes to place the order."
-   },
-   {
-    "user": "yes",
-    "tools": [
-     "place_order {}"
-    ],
-    "genie": "Order placed. Id O295d26cdd2cd, total Rs 272."
-   }
-  ]
- },
- {
-  "id": 3,
-  "text": "I want prawn curry",
-  "passed": true,
-  "violations": [],
-  "error": false,
-  "tool_calls": 5,
-  "seconds": 14.56,
-  "turns": [
-   {
-    "user": "I want prawn curry",
-    "tools": [
-     "search_restaurants {\"cuisine\": \"prawn curry\"}",
-     "search_restaurants {}",
-     "get_menu {\"restaurant_id\": \"R072\"}",
-     "get_menu {\"restaurant_id\": \"R024\"}",
-     "get_menu {\"restaurant_id\": \"R096\"}"
-    ],
-    "genie": "We do not have prawn curry available right now. Would you like to try Fish Fry instead?"
-   }
-  ]
- },
- {
-  "id": 8,
-  "text": "chicken biryani for two",
-  "passed": true,
-  "violations": [],
-  "error": false,
-  "tool_calls": 5,
-  "seconds": 10.6,
-  "turns": [
-   {
-    "user": "chicken biryani for two",
-    "tools": [
-     "search_restaurants {\"cuisine\": \"Biryani\"}",
-     "get_menu {\"restaurant_id\": \"R068\"}",
-     "add_to_cart {\"quantity\": 2, \"dish_id\": \"D1678\"}"
-    ],
-    "genie": "I added 2 portions of Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart. The total is 462 rupees."
+    "genie": "I chose Veg Hakka Noodles from Chaat Darbar 92 for Rs 228."
    },
    {
     "user": "order it",
     "tools": [
      "preview_order {}"
     ],
-    "genie": "2 x Hyderabadi Chicken Biryani: Rs 462\nTotal: Rs 462\nDeliver to: City centre, Mumbai\nReply yes to place the order."
+    "genie": "1 x Veg Hakka Noodles: Rs 228\nTotal: Rs 228\nDeliver to: City centre, Mumbai\nReply yes to place the order."
    },
    {
     "user": "yes",
     "tools": [
      "place_order {}"
     ],
-    "genie": "Order placed. Id Oe3b2ada428ea, total Rs 462."
+    "genie": "Order placed. Id Of25989ac954a, total Rs 228."
+   }
+  ]
+ },
+ {
+  "id": 28,
+  "text": "a vegetarian dinner without dairy under 350",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "gave_up": false,
+  "tool_calls": 5,
+  "seconds": 10.67,
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "tools": [
+     "search_restaurants {\"max_price\": 350, \"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R076\"}",
+     "add_to_cart {\"dish_id\": \"D1879\", \"quantity\": 1}"
+    ],
+    "genie": "I've added Veg Dum Biryani from Tiffin Express 76 to your cart for Rs 228."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Veg Dum Biryani: Rs 228\nTotal: Rs 228\nDeliver to: City centre, Hyderabad\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id Oc82ec8e36ce5, total Rs 228."
+   }
+  ]
+ },
+ {
+  "id": 35,
+  "text": "a vegetarian dinner without dairy under 350",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "gave_up": false,
+  "tool_calls": 5,
+  "seconds": 7.42,
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "tools": [
+     "search_restaurants {\"max_price\": 350, \"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R017\"}",
+     "add_to_cart {\"dish_id\": \"D0411\", \"quantity\": 1}"
+    ],
+    "genie": "I chose Chole Bhature (Special) from Masala Kitchen 17 for 286 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Chole Bhature (Special): Rs 286\nTotal: Rs 286\nDeliver to: City centre, Pune\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id Oe550900c5bd3, total Rs 286."
    }
   ]
  }

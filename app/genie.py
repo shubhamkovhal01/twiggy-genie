@@ -18,7 +18,7 @@ from app.mcp_server import mcp_app
 from app.models import Chat
 
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-MAX_STEPS = 6  # guardrail: model requests allowed for one message
+MAX_STEPS = 8  # guardrail: model requests allowed for one message
 KEPT_TURNS = 6
 HIDDEN_TOOLS = {"place_order"}
 YES = {"yes", "y", "yes please", "yes place it", "yes place the order", "confirm",
@@ -33,6 +33,7 @@ allergy or diet limit in chat, never choose a dish that breaks it.
 If the message names no dish, cuisine, taste, meal or budget ("something nice", "I'm hungry"),
 ask ONE short question before using any tool. Otherwise act, then say what you chose.
 To find a food, use search_restaurants with dish: do not open menus one by one.
+For a meal (breakfast, lunch, dinner), search once without cuisine, then open one menu.
 When you choose a dish yourself, it must fit every limit the user gave earlier (price, time,
 kind of food). If nothing fits, say so and add nothing.
 If a food is missing, it may be because of their diet or allergy: say so.

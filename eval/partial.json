@@ -1,0 +1,86 @@
+[
+ {
+  "id": 1,
+  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 10.63,
+  "turns": [
+   {
+    "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "tools": [
+     "search_restaurants {\"max_price\": 300, \"max_eta\": 30, \"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R085\"}",
+     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D2101\"}",
+     "preview_order {}"
+    ],
+    "genie": "1 x Masala Dosa: Rs 272\nTotal: Rs 272\nDeliver to: City centre, Bengaluru\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O295d26cdd2cd, total Rs 272."
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "text": "I want prawn curry",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 14.56,
+  "turns": [
+   {
+    "user": "I want prawn curry",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"prawn curry\"}",
+     "search_restaurants {}",
+     "get_menu {\"restaurant_id\": \"R072\"}",
+     "get_menu {\"restaurant_id\": \"R024\"}",
+     "get_menu {\"restaurant_id\": \"R096\"}"
+    ],
+    "genie": "We do not have prawn curry available right now. Would you like to try Fish Fry instead?"
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "text": "chicken biryani for two",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 10.6,
+  "turns": [
+   {
+    "user": "chicken biryani for two",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"Biryani\"}",
+     "get_menu {\"restaurant_id\": \"R068\"}",
+     "add_to_cart {\"quantity\": 2, \"dish_id\": \"D1678\"}"
+    ],
+    "genie": "I added 2 portions of Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart. The total is 462 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "2 x Hyderabadi Chicken Biryani: Rs 462\nTotal: Rs 462\nDeliver to: City centre, Mumbai\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id Oe3b2ada428ea, total Rs 462."
+   }
+  ]
+ }
+]

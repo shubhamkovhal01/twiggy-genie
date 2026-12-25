@@ -7,6 +7,7 @@ only this code calls it, after the user types a clear yes to a preview.
 import json
 import os
 import re
+from collections import Counter
 
 import httpx2
 from sqlalchemy.orm import Session
@@ -21,6 +22,8 @@ KEPT_TURNS = 6
 HIDDEN_TOOLS = {"place_order"}
 YES = {"yes", "y", "yes please", "yes place it", "yes place the order", "confirm",
        "place it", "place order", "place the order", "haan", "ha"}
+
+USAGE = Counter()  # model requests and tokens used, read by the eval script
 
 RULES = """You are Genie, a food ordering assistant for Twiggy. Prices are in rupees.
 Use only dishes, ids and prices returned by tools; never invent them.
@@ -67,7 +70,12 @@ async def ask_model(contents, declarations):
     if response.status_code != 200:
         print("Gemini error", response.status_code, response.text[:500])
         raise RuntimeError("The AI service returned an error.")
-    content = response.json()["candidates"][0].get("content") or {}
+    data = response.json()
+    used = data.get("usageMetadata", {})
+    USAGE["requests"] += 1
+    USAGE["input"] += used.get("promptTokenCount", 0)
+    USAGE["output"] += used.get("candidatesTokenCount", 0) + used.get("thoughtsTokenCount", 0)
+    content = data["candidates"][0].get("content") or {}
     if not content.get("parts"):
         raise RuntimeError("The AI gave an empty answer. Please try again.")
     return content

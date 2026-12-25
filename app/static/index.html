@@ -129,9 +129,17 @@ async function problem(response) {
   return "Please check: a valid email, a password of 8 or more characters, and a budget above 0.";
 }
 
-async function start(path, body) {
+// show the message right under the button that was pressed
+function tell(button, text) {
+  $(button).after($("setupError"));
+  $("setupError").textContent = text;
+}
+
+async function start(button, path, body) {
+  if (body.password !== undefined && body.password.length < 8) return tell(button, "The password needs 8 or more characters.");
+  tell(button, "");
   const response = await api("POST", path, body);
-  if (!response.ok) { $("setupError").textContent = await problem(response); return; }
+  if (!response.ok) return tell(button, await problem(response));
   token = (await response.json()).token;
   try { localStorage.setItem("genie-token", token); } catch (e) {}
   $("password").value = "";
@@ -140,9 +148,9 @@ async function start(path, body) {
 
 const account = () => ({ email: $("email").value.trim(), password: $("password").value });
 $("setup").onsubmit = event => { event.preventDefault(); if (!editing) $("login").click(); };
-$("login").onclick = () => start("/api/auth/login", account());
-$("signup").onclick = () => start("/api/auth/signup", { ...account(), ...profile() });
-$("guest").onclick = () => start("/api/eval/token", profile());
+$("login").onclick = () => start("login", "/api/auth/login", account());
+$("signup").onclick = () => start("signup", "/api/auth/signup", { ...account(), ...profile() });
+$("guest").onclick = () => start("guest", "/api/eval/token", profile());
 
 $("edit").onclick = async () => {
   const response = await api("GET", "/api/profile");
@@ -156,7 +164,7 @@ $("edit").onclick = async () => {
 $("cancel").onclick = () => { editing = false; show(); };
 $("saveProfile").onclick = async () => {
   const response = await api("PUT", "/api/profile", profile());
-  if (!response.ok) { $("setupError").textContent = await problem(response); return; }
+  if (!response.ok) return tell("saveProfile", await problem(response));
   editing = false;
   $("log").replaceChildren();
   show();

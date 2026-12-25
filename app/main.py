@@ -4,6 +4,7 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field, StrictBool, StrictInt
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -15,6 +16,7 @@ from app.db import engine
 from app.mcp_server import mcp, mcp_app
 from app.models import Base, Restaurant, User
 from app.safety import clean_allergens
+
 
 Base.metadata.create_all(engine)
 
@@ -155,5 +157,8 @@ def cancel(order_id: str, user: User = Depends(current_user), session: Session =
     return run(orders.cancel_order, session, user, order_id)
 
 
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/docs")
 # last, so the routes above are matched first; this serves /mcp
 app.mount("/", mcp_app)

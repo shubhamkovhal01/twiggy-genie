@@ -32,7 +32,7 @@ def set_item(session, user, dish_id, quantity):
     """Set how many of a dish the cart holds. 0 removes it."""
     item = session.get(CartItem, (user.id, dish_id))
 
-    if quantity == 0:
+    if type(quantity) is int and quantity == 0:
         if item:
             session.delete(item)
             session.commit()

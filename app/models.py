@@ -46,10 +46,19 @@ class User(Base):
     allergens: Mapped[list] = mapped_column(JSON)
     city: Mapped[str]
     budget: Mapped[int]
-    # filled in later by sign-up and login
+    # filled in by sign-up
     email: Mapped[str | None] = mapped_column(unique=True)
     password_hash: Mapped[str | None]
     address: Mapped[str | None]
+
+
+class LoginToken(Base):
+    """One row per log-in, so logging in on the web does not break your MCP client."""
+
+    __tablename__ = "login_tokens"
+
+    token_hash: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
 
 
 class CartItem(Base):

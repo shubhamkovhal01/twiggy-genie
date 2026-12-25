@@ -1,22 +1,18 @@
-import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field, StrictBool, StrictInt
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import catalog, genie, orders
-from app.auth import find_user, hash_token
+from app import accounts, catalog, genie, orders
+from app.accounts import bearer, current_user, get_session
 from app.cart import CartError, set_item, view_cart
 from app.db import engine
 from app.mcp_server import mcp, mcp_app
-from app.models import Base, Restaurant, User
-from app.safety import clean_allergens
+from app.models import Base, User
 
 Base.metadata.create_all(engine)
 
@@ -28,48 +24,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Twiggy Commerce API", lifespan=lifespan)
-bearer = HTTPBearer()
-
-
-def get_session():
-    with Session(engine) as session:
-        yield session
-
-
-def current_user(
-    auth: HTTPAuthorizationCredentials = Depends(bearer),
-    session: Session = Depends(get_session),
-):
-    user = find_user(session, f"Bearer {auth.credentials}")
-    if user is None:
-        raise HTTPException(401, "invalid token")
-    return user
-
-
-class Profile(BaseModel):
-    diet: Literal["veg", "jain", "eggetarian", "nonveg"]
-    allergens: list[str] = []
-    city: str
-    budget: int = Field(500, gt=0)
-
-
-@app.post("/api/eval/token")
-def create_eval_user(profile: Profile, session: Session = Depends(get_session)):
-    try:
-        allergens = clean_allergens(profile.allergens)
-    except ValueError as error:
-        raise HTTPException(422, str(error))
-    city = session.scalar(
-        select(Restaurant.city).where(func.lower(Restaurant.city) == profile.city.strip().lower())
-    )
-    if city is None:
-        raise HTTPException(422, f"we do not deliver in {profile.city}")
-
-    token = secrets.token_urlsafe(32)
-    session.add(User(token_hash=hash_token(token), diet=profile.diet,
-                     allergens=allergens, city=city, budget=profile.budget))
-    session.commit()
-    return {"token": token}
+app.include_router(accounts.router)
 
 
 def run_catalog(action, *args):

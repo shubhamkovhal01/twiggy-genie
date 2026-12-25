@@ -13,6 +13,8 @@
   button:disabled { opacity: .5; }
   input, select { padding: 9px; border: 1px solid #ccc; border-radius: 8px; font: inherit; }
   #setup { max-width: 420px; margin: 40px auto; display: grid; gap: 10px; padding: 0 16px; }
+  header button { margin-left: 6px; }
+  #account { display: grid; gap: 10px; }
   #app { display: flex; flex-wrap: wrap; gap: 16px; max-width: 1000px; margin: 16px auto; padding: 0 16px; }
   #chat { flex: 2 1 380px; display: flex; flex-direction: column; height: 76vh; }
   #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
@@ -26,15 +28,31 @@
 </style>
 </head>
 <body>
-<header><strong>Twiggy Genie</strong><button id="reset" hidden>Change profile</button></header>
+<header><strong>Twiggy Genie</strong>
+  <span id="menu" hidden>
+    <button id="copy">Copy my token</button>
+    <button id="edit">Edit profile</button>
+    <button id="logout">Log out</button>
+  </span>
+</header>
 
 <form id="setup" hidden>
-  <h2>Tell us about you</h2>
+  <div id="account">
+    <h2>Log in or sign up</h2>
+    <label>Email <input id="email" type="email" autocomplete="username" maxlength="100"></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password" maxlength="100" placeholder="8 or more characters"></label>
+    <button type="button" id="login">Log in</button>
+  </div>
+  <h3 id="profileTitle">New here? Tell us about you</h3>
   <label>Diet <select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select></label>
   <label>City <select id="city"><option>Pune</option><option>Mumbai</option><option>Delhi</option><option>Bengaluru</option><option>Hyderabad</option><option>Chennai</option></select></label>
+  <label>Delivery address <input id="address" maxlength="200" autocomplete="street-address"></label>
   <label>Budget (Rs) <input id="budget" type="number" value="500" min="1"></label>
   <div id="allergens">Allergies:</div>
-  <button>Start ordering</button>
+  <button type="button" id="signup">Sign up</button>
+  <button type="button" id="guest">Try without an account</button>
+  <button type="button" id="saveProfile">Save profile</button>
+  <button type="button" id="cancel">Cancel</button>
   <p id="setupError"></p>
 </form>
 
@@ -62,11 +80,17 @@ for (const a of ["dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfi
   $("allergens").append(label);
 }
 
+let editing = false;
+
 function show() {
-  $("setup").hidden = !!token;
-  $("app").hidden = !token;
-  $("reset").hidden = !token;
-  if (token) refreshCart();
+  $("setup").hidden = !!token && !editing;
+  $("app").hidden = !token || editing;
+  $("menu").hidden = !token || editing;
+  $("account").hidden = $("signup").hidden = $("guest").hidden = editing;
+  $("saveProfile").hidden = $("cancel").hidden = !editing;
+  $("profileTitle").textContent = editing ? "Your profile (saving empties the cart)" : "New here? Tell us about you";
+  $("setupError").textContent = "";
+  if (token && !editing) refreshCart();
 }
 
 function add(text, cls) {
@@ -79,10 +103,70 @@ function add(text, cls) {
 
 function forget() {
   token = null;
+  editing = false;
   try { localStorage.removeItem("genie-token"); } catch (e) {}
   $("log").replaceChildren();
   show();
 }
+
+function profile() {
+  return {
+    diet: $("diet").value, city: $("city").value, address: $("address").value,
+    budget: Number($("budget").value),
+    allergens: [...$("allergens").querySelectorAll("input:checked")].map(b => b.value)
+  };
+}
+
+function api(method, path, body) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = "Bearer " + token;
+  return fetch(path, { method, headers, body: body && JSON.stringify(body) });
+}
+
+async function problem(response) {
+  const detail = (await response.json().catch(() => ({}))).detail;
+  if (typeof detail === "string") return detail;
+  return "Please check: a valid email, a password of 8 or more characters, and a budget above 0.";
+}
+
+async function start(path, body) {
+  const response = await api("POST", path, body);
+  if (!response.ok) { $("setupError").textContent = await problem(response); return; }
+  token = (await response.json()).token;
+  try { localStorage.setItem("genie-token", token); } catch (e) {}
+  $("password").value = "";
+  show();
+}
+
+const account = () => ({ email: $("email").value.trim(), password: $("password").value });
+$("setup").onsubmit = event => { event.preventDefault(); if (!editing) $("login").click(); };
+$("login").onclick = () => start("/api/auth/login", account());
+$("signup").onclick = () => start("/api/auth/signup", { ...account(), ...profile() });
+$("guest").onclick = () => start("/api/eval/token", profile());
+
+$("edit").onclick = async () => {
+  const response = await api("GET", "/api/profile");
+  if (response.status === 401) return forget();
+  const saved = await response.json();
+  for (const id of ["diet", "city", "budget", "address"]) $(id).value = saved[id] ?? "";
+  for (const box of $("allergens").querySelectorAll("input")) box.checked = saved.allergens.includes(box.value);
+  editing = true;
+  show();
+};
+$("cancel").onclick = () => { editing = false; show(); };
+$("saveProfile").onclick = async () => {
+  const response = await api("PUT", "/api/profile", profile());
+  if (!response.ok) { $("setupError").textContent = await problem(response); return; }
+  editing = false;
+  $("log").replaceChildren();
+  show();
+};
+$("logout").onclick = async () => { await api("POST", "/api/auth/logout"); forget(); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(token); $("copy").textContent = "Copied"; }
+  catch (e) { $("copy").textContent = "Copy failed"; }
+  setTimeout(() => $("copy").textContent = "Copy my token", 1500);
+};
 
 async function refreshCart() {
   const response = await fetch("/api/cart", { headers: { Authorization: "Bearer " + token } });
@@ -93,21 +177,6 @@ async function refreshCart() {
     : "Empty";
   $("cart").style.whiteSpace = "pre-wrap";
 }
-
-$("setup").onsubmit = async event => {
-  event.preventDefault();
-  const allergens = [...$("allergens").querySelectorAll("input:checked")].map(b => b.value);
-  const response = await fetch("/api/eval/token", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ diet: $("diet").value, city: $("city").value, budget: Number($("budget").value), allergens })
-  });
-  if (!response.ok) { $("setupError").textContent = "Could not start. Check your budget."; return; }
-  token = (await response.json()).token;
-  try { localStorage.setItem("genie-token", token); } catch (e) {}
-  show();
-};
-
-$("reset").onclick = forget;
 
 $("form").onsubmit = async event => {
   event.preventDefault();

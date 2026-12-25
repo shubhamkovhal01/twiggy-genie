@@ -76,3 +76,13 @@ def test_model_loop_is_limited(client, model):
     model += [call("view_cart")] * genie.MAX_STEPS
     assert "could not finish" in say(client, headers, "loop")[-1]["text"]
     assert model == []
+
+
+def test_model_cannot_undo_the_quantity_it_just_set(client, model):
+    headers = new_user(client)
+    model += [call("add_to_cart", dish_id="D2", quantity=4),  # Rs 600, above the 500 budget
+              call("add_to_cart", dish_id="D2", quantity=1),
+              [{"text": "That is Rs 600"}]]
+    events = say(client, headers, "make it four")
+    assert any("already set" in (e.get("error") or "") for e in events)
+    assert client.get("/api/cart", headers=headers).json()["items"][0]["quantity"] == 4

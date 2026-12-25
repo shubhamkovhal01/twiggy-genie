@@ -81,3 +81,12 @@ class Order(Base):
     address: Mapped[str]
     created_at: Mapped[float]
     cancelled: Mapped[bool] = mapped_column(default=False)
+
+
+class Chat(Base):
+    __tablename__ = "chats"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    turns: Mapped[list] = mapped_column(JSON)  # recent conversation, kept on the server
+    pending: Mapped[str | None]  # confirmation id waiting for the user's "yes"
+    large_ok: Mapped[bool] = mapped_column(default=False)  # first yes for a large order

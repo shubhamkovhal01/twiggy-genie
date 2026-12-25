@@ -1,27 +1,5 @@
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
-
-from app.db import engine
-from app.main import app
-from app.models import Dish, Restaurant
-
 TOOLS = {"search_restaurants", "get_menu", "add_to_cart", "view_cart",
          "preview_order", "place_order", "track_order", "cancel_order"}
-
-
-@pytest.fixture(scope="module")
-def client():
-    with TestClient(app) as client:
-        with Session(engine) as s:
-            s.add(Restaurant(id="R1", name="Test", city="Pune", cuisine="X", description="", lat=0, lng=0,
-                             rating=4, open_hours="10:00-23:00", is_open=True, price_band=1))
-            s.add(Dish(id="D1", restaurant_id="R1", name="Paneer", veg_type="veg", jain_friendly=True,
-                       spice_level=1, allergens=["dairy"], price=300, prep_minutes=10, rating=4))
-            s.add(Dish(id="D2", restaurant_id="R1", name="Rice", veg_type="veg", jain_friendly=True,
-                       spice_level=1, allergens=[], price=100, prep_minutes=10, rating=4))
-            s.commit()
-        yield client
 
 
 def new_token(client):

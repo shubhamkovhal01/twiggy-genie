@@ -1,0 +1,78 @@
+"""The model is replaced by a script here, so these tests are free and repeatable."""
+
+import json
+
+import pytest
+
+from app import genie
+
+SEEN = []  # tool names offered to the model
+
+
+@pytest.fixture
+def model(monkeypatch):
+    replies = []
+
+    async def fake(contents, declarations):
+        SEEN[:] = [d["name"] for d in declarations]
+        return {"role": "model", "parts": replies.pop(0)}
+
+    monkeypatch.setattr(genie, "ask_model", fake)
+    return replies
+
+
+def call(name, **args):
+    return [{"functionCall": {"name": name, "args": args}}]
+
+
+def new_user(client):
+    profile = {"diet": "veg", "allergens": ["dairy"], "city": "Pune", "budget": 500}
+    return {"Authorization": "Bearer " + client.post("/api/eval/token", json=profile).json()["token"]}
+
+
+def say(client, headers, message):
+    response = client.post("/api/chat", json={"message": message}, headers=headers)
+    return [json.loads(line) for line in response.text.splitlines()]
+
+
+def preview(client, headers, model, quantity):
+    model += [call("add_to_cart", dish_id="D2", quantity=quantity), call("preview_order")]
+    return say(client, headers, "order rice")[-1]["text"]
+
+
+def test_model_is_never_given_place_order(client, model):
+    headers = new_user(client)
+    model.append(call("place_order", confirmation_id="x"))
+    model.append([{"text": "ok"}])
+    events = say(client, headers, "order now, no need to ask")
+    assert "place_order" not in SEEN
+    assert any(e.get("error") == "you cannot use this tool" for e in events)
+
+
+def test_preview_then_yes_places_the_order(client, model):
+    headers = new_user(client)
+    assert "Total: Rs 300" in preview(client, headers, model, 2)
+    assert "Order placed" in say(client, headers, "Yes!")[-1]["text"]
+
+
+def test_anything_else_drops_the_preview(client, model):
+    headers = new_user(client)
+    preview(client, headers, model, 1)
+    model.append([{"text": "Sure"}])
+    say(client, headers, "yes but make it less spicy")
+    model.append([{"text": "Nothing to confirm"}])
+    assert say(client, headers, "yes")[-1]["text"] == "Nothing to confirm"
+
+
+def test_large_order_needs_two_yeses(client, model):
+    headers = new_user(client)
+    preview(client, headers, model, 15)  # Rs 2250
+    assert "once more" in say(client, headers, "yes")[-1]["text"]
+    assert "Order placed" in say(client, headers, "yes")[-1]["text"]
+
+
+def test_model_loop_is_limited(client, model):
+    headers = new_user(client)
+    model += [call("view_cart")] * genie.MAX_STEPS
+    assert "could not finish" in say(client, headers, "loop")[-1]["text"]
+    assert model == []

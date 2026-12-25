@@ -1,22 +1,22 @@
 import secrets
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field, StrictBool, StrictInt
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import catalog, orders
+from app import catalog, genie, orders
 from app.auth import find_user, hash_token
 from app.cart import CartError, set_item, view_cart
 from app.db import engine
 from app.mcp_server import mcp, mcp_app
 from app.models import Base, Restaurant, User
 from app.safety import clean_allergens
-
 
 Base.metadata.create_all(engine)
 
@@ -157,8 +157,24 @@ def cancel(order_id: str, user: User = Depends(current_user), session: Session =
     return run(orders.cancel_order, session, user, order_id)
 
 
+class Message(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+
+
+@app.post("/api/chat")
+def chat(
+    body: Message,
+    auth: HTTPAuthorizationCredentials = Depends(bearer),
+    user: User = Depends(current_user),
+):
+    events = genie.stream(user.id, auth.credentials, body.message)
+    return StreamingResponse(events, media_type="application/x-ndjson")
+
+
 @app.get("/", include_in_schema=False)
 def home():
-    return RedirectResponse("/docs")
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
+
+
 # last, so the routes above are matched first; this serves /mcp
 app.mount("/", mcp_app)

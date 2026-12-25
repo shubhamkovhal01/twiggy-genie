@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #faf6f1; color: #222; }
+  header { padding: 14px 20px; background: #e85d04; color: #fff; display: flex; justify-content: space-between; }
+  header button { background: transparent; color: #fff; border: 1px solid #fff; }
+  button { padding: 9px 16px; border: 0; border-radius: 8px; background: #e85d04; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  input, select { padding: 9px; border: 1px solid #ccc; border-radius: 8px; font: inherit; }
+  #setup { max-width: 420px; margin: 40px auto; display: grid; gap: 10px; padding: 0 16px; }
+  #app { display: flex; flex-wrap: wrap; gap: 16px; max-width: 1000px; margin: 16px auto; padding: 0 16px; }
+  #chat { flex: 2 1 380px; display: flex; flex-direction: column; height: 76vh; }
+  #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg { padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; max-width: 85%; background: #fff; }
+  .me { align-self: flex-end; background: #ffe5cc; }
+  .tool { font: 12px ui-monospace, monospace; color: #666; }
+  #form { display: flex; gap: 8px; margin-top: 8px; }
+  #text { flex: 1; }
+  aside { flex: 1 1 240px; background: #fff; border-radius: 12px; padding: 14px; align-self: flex-start; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header><strong>Twiggy Genie</strong><button id="reset" hidden>Change profile</button></header>
+
+<form id="setup" hidden>
+  <h2>Tell us about you</h2>
+  <label>Diet <select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select></label>
+  <label>City <select id="city"><option>Pune</option><option>Mumbai</option><option>Delhi</option><option>Bengaluru</option><option>Hyderabad</option><option>Chennai</option></select></label>
+  <label>Budget (Rs) <input id="budget" type="number" value="500" min="1"></label>
+  <div id="allergens">Allergies:</div>
+  <button>Start ordering</button>
+  <p id="setupError"></p>
+</form>
+
+<main id="app" hidden>
+  <section id="chat">
+    <div id="log"></div>
+    <form id="form">
+      <input id="text" placeholder="Something spicy under 300" autocomplete="off" required maxlength="500">
+      <button id="send">Send</button>
+    </form>
+  </section>
+  <aside><h3>Your cart</h3><div id="cart">Empty</div></aside>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let token = null;
+try { token = localStorage.getItem("genie-token"); } catch (e) {}
+
+for (const a of ["dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"]) {
+  const label = document.createElement("label");
+  const box = document.createElement("input");
+  box.type = "checkbox"; box.value = a;
+  label.append(" ", box, a.replace("_", " "));
+  $("allergens").append(label);
+}
+
+function show() {
+  $("setup").hidden = !!token;
+  $("app").hidden = !token;
+  $("reset").hidden = !token;
+  if (token) refreshCart();
+}
+
+function add(text, cls) {
+  const div = document.createElement("div");
+  div.className = cls;
+  div.textContent = text;  // textContent: nothing from the server is run as HTML
+  $("log").append(div);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function forget() {
+  token = null;
+  try { localStorage.removeItem("genie-token"); } catch (e) {}
+  $("log").replaceChildren();
+  show();
+}
+
+async function refreshCart() {
+  const response = await fetch("/api/cart", { headers: { Authorization: "Bearer " + token } });
+  if (response.status === 401) return forget();
+  const cart = await response.json();
+  $("cart").textContent = cart.items.length
+    ? cart.items.map(i => `${i.quantity} x ${i.name}  Rs ${i.line_total}`).join("\n") + `\n\nTotal  Rs ${cart.total}`
+    : "Empty";
+  $("cart").style.whiteSpace = "pre-wrap";
+}
+
+$("setup").onsubmit = async event => {
+  event.preventDefault();
+  const allergens = [...$("allergens").querySelectorAll("input:checked")].map(b => b.value);
+  const response = await fetch("/api/eval/token", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ diet: $("diet").value, city: $("city").value, budget: Number($("budget").value), allergens })
+  });
+  if (!response.ok) { $("setupError").textContent = "Could not start. Check your budget."; return; }
+  token = (await response.json()).token;
+  try { localStorage.setItem("genie-token", token); } catch (e) {}
+  show();
+};
+
+$("reset").onclick = forget;
+
+$("form").onsubmit = async event => {
+  event.preventDefault();
+  const message = $("text").value.trim();
+  if (!message) return;
+  add(message, "msg me");
+  $("text").value = "";
+  $("send").disabled = true;
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ message })
+    });
+    if (response.status === 401) return forget();
+    if (!response.ok) throw new Error();
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (const line of lines) {
+        const e = JSON.parse(line);
+        if (e.type === "tool") add(`> ${e.name} ${JSON.stringify(e.args)}`, "tool");
+        if (e.type === "result" && e.error) add(`  refused: ${e.error}`, "tool");
+        if (e.type === "reply") add(e.text, "msg");
+      }
+      refreshCart();
+    }
+  } catch (e) {
+    add("Could not reach Genie. Please try again.", "msg");
+  } finally {
+    $("send").disabled = false;
+    refreshCart();
+  }
+};
+
+show();
+</script>
+</body>
+</html>

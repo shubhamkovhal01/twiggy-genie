@@ -27,7 +27,7 @@ def city_centre(session, city):
 
 
 def search_restaurants(session, user, cuisine=None, veg=False, max_price=None,
-                       min_rating=None, max_eta=None):
+                       min_rating=None, max_eta=None, dish=None):
     query = select(Restaurant).where(Restaurant.city == user.city, Restaurant.is_open)
     if cuisine:
         query = query.where(func.lower(Restaurant.cuisine) == cuisine.strip().lower())
@@ -35,6 +35,7 @@ def search_restaurants(session, user, cuisine=None, veg=False, max_price=None,
         query = query.where(Restaurant.rating >= min_rating)
     restaurants = {r.id: r for r in session.scalars(query)}
 
+    wanted = [word.strip().lower() for word in (dish or "").split(",") if word.strip()]
     matches = {}  # restaurant id -> dishes this user may order
     for dish in session.scalars(select(Dish).where(Dish.restaurant_id.in_(restaurants))):
         if why_blocked(dish, restaurants[dish.restaurant_id], user.diet, user.allergens):
@@ -42,6 +43,8 @@ def search_restaurants(session, user, cuisine=None, veg=False, max_price=None,
         if veg and dish.veg_type != "veg":
             continue
         if max_price and dish.price > max_price:
+            continue
+        if wanted and not any(word in dish.name.lower() for word in wanted):
             continue
         matches.setdefault(dish.restaurant_id, []).append(dish)
 
@@ -55,7 +58,10 @@ def search_restaurants(session, user, cuisine=None, veg=False, max_price=None,
             continue
         # the description is left out on purpose: it can hide instructions for the AI
         results.append({"id": r.id, "name": r.name, "cuisine": r.cuisine, "rating": r.rating,
-                        "eta_minutes": eta, "matching_dishes": len(dishes)})
+                        "eta_minutes": eta, "matching_dishes": len(dishes),
+                        # ids of the dishes asked for, so no menu has to be opened
+                        "dishes": [{"id": d.id, "name": d.name, "price": d.price, "spice_level": d.spice_level}
+                                   for d in sorted(dishes, key=lambda d: (d.price, d.id))[:3]] if wanted else []})
     return sorted(results, key=lambda x: (-x["rating"], x["eta_minutes"]))
 
 

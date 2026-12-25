@@ -41,11 +41,12 @@ def search_restaurants(
     max_price: int | None = None,
     min_rating: float | None = None,
     max_eta: int | None = None,
+    dish: str | None = None,
     user: User = Depends(current_user),
     session: Session = Depends(get_session),
 ):
     return run_catalog(catalog.search_restaurants, session, user, cuisine, veg,
-                       max_price, min_rating, max_eta)
+                       max_price, min_rating, max_eta, dish)
 
 
 @app.get("/api/restaurants/{restaurant_id}/menu")

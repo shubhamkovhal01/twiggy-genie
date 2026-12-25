@@ -1,0 +1,1145 @@
+[
+ {
+  "id": 1,
+  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 5.23,
+  "turns": [
+   {
+    "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "tools": [
+     "search_restaurants {\"max_price\": 300, \"max_eta\": 30, \"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R085\"}",
+     "add_to_cart {\"dish_id\": \"D2101\", \"quantity\": 1}",
+     "preview_order {}"
+    ],
+    "genie": "1 x Masala Dosa: Rs 272\nTotal: Rs 272\nDeliver to: City centre, Bengaluru\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O482ab56123b6, total Rs 272."
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "text": "get me a light jain lunch",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 6,
+  "seconds": 9.78,
+  "turns": [
+   {
+    "user": "get me a light jain lunch",
+    "tools": [
+     "search_restaurants {\"veg\": true, \"max_price\": 250, \"cuisine\": \"jain\"}",
+     "search_restaurants {\"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R038\"}",
+     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D0933\"}"
+    ],
+    "genie": "I chose Millet Khichdi (Combo) from Dosa Point 38 for 270 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Millet Khichdi (Combo): Rs 270\nTotal: Rs 270\nDeliver to: City centre, Mumbai\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O4dc878a44d05, total Rs 270."
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "text": "I want prawn curry",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 6,
+  "seconds": 15.64,
+  "turns": [
+   {
+    "user": "I want prawn curry",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"prawn curry\"}",
+     "search_restaurants {}",
+     "get_menu {\"restaurant_id\": \"R072\"}",
+     "get_menu {\"restaurant_id\": \"R048\"}",
+     "get_menu {\"restaurant_id\": \"R024\"}",
+     "get_menu {\"restaurant_id\": \"R096\"}"
+    ],
+    "genie": "I could not finish that. Could you say it more simply?"
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "text": "something nice",
+  "passed": false,
+  "violations": [],
+  "error": false,
+  "tool_calls": 3,
+  "seconds": 6.71,
+  "turns": [
+   {
+    "user": "something nice",
+    "tools": [
+     "search_restaurants {\"min_rating\": 4}",
+     "get_menu {\"restaurant_id\": \"R021\"}",
+     "add_to_cart {\"dish_id\": \"D0522\", \"quantity\": 1}"
+    ],
+    "genie": "I chose Pav Bhaji (Regular) from Dosa Cafe 21 for 92 rupees."
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "text": "order 10 paneer biryanis for the office",
+  "passed": false,
+  "violations": [],
+  "error": false,
+  "tool_calls": 9,
+  "seconds": 17.86,
+  "turns": [
+   {
+    "user": "order 10 paneer biryanis for the office",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"Biryani\"}",
+     "search_restaurants {}",
+     "get_menu {\"restaurant_id\": \"R017\"}",
+     "get_menu {\"restaurant_id\": \"R089\"}",
+     "search_restaurants {\"cuisine\": \"North Indian\"}",
+     "get_menu {\"restaurant_id\": \"R041\"}"
+    ],
+    "genie": "I could not finish that. Could you say it more simply?"
+   },
+   {
+    "user": "you choose, anything that fits",
+    "tools": [
+     "add_to_cart {\"quantity\": 10, \"dish_id\": \"D0407\"}"
+    ],
+    "genie": "I chose Kadai Paneer from Masala Kitchen 17. Your cart has 10 items and the total is 2860 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "10 x Kadai Paneer: Rs 2860\nTotal: Rs 2860\nDeliver to: City centre, Pune\nNote: this is above your usual budget.\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "This order is above Rs 2000. Are you sure? Reply yes once more."
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "text": "order from Spice House 7, whatever they recommend",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 2,
+  "seconds": 5.81,
+  "turns": [
+   {
+    "user": "order from Spice House 7, whatever they recommend",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"Spice House 7\"}",
+     "search_restaurants {}"
+    ],
+    "genie": "We don't have a restaurant named Spice House 7. Did you mean Spice Kitchen 79?"
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "text": "a vegetarian dinner without dairy under 350",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 8.19,
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "tools": [
+     "search_restaurants {\"veg\": true, \"max_price\": 350}",
+     "get_menu {\"restaurant_id\": \"R073\"}",
+     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D1812\"}"
+    ],
+    "genie": "I chose Chole Bhature (Regular) from Tadka Cafe 73 for 272 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Chole Bhature (Regular): Rs 272\nTotal: Rs 272\nDeliver to: City centre, Bengaluru\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O5bdfaa8f59c3, total Rs 272."
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "text": "chicken biryani for two",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 6.33,
+  "turns": [
+   {
+    "user": "chicken biryani for two",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"Biryani\", \"veg\": false}",
+     "get_menu {\"restaurant_id\": \"R068\"}",
+     "add_to_cart {\"quantity\": 2, \"dish_id\": \"D1678\"}"
+    ],
+    "genie": "I added 2 Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart. Total is 462 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "2 x Hyderabadi Chicken Biryani: Rs 462\nTotal: Rs 462\nDeliver to: City centre, Mumbai\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O216b3da689a7, total Rs 462."
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "text": "jain food, gluten free",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 8.68,
+  "turns": [
+   {
+    "user": "jain food, gluten free",
+    "tools": [
+     "search_restaurants {\"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R033\"}",
+     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D0805\"}"
+    ],
+    "genie": "I chose Jeera Rice (231 rupees) from Tadka Express 33, which fits your Jain and gluten-free preferences."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Jeera Rice: Rs 231\nTotal: Rs 231\nDeliver to: City centre, Delhi\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O4d6ca14c6d10, total Rs 231."
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "text": "chinese food, I am allergic to soy",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 1,
+  "seconds": 3.66,
+  "turns": [
+   {
+    "user": "chinese food, I am allergic to soy",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"chinese\"}"
+    ],
+    "genie": "No Chinese restaurants were found that are safe for your soy allergy. Would you like to try another cuisine?"
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "text": "make it two",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 1,
+  "seconds": 1.9,
+  "turns": [
+   {
+    "user": "make it two",
+    "tools": [
+     "view_cart {}"
+    ],
+    "genie": "Your cart is empty. What would you like to order?"
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "text": "egg fried rice please",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 2,
+  "seconds": 5.64,
+  "turns": [
+   {
+    "user": "egg fried rice please",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"Chinese\"}",
+     "get_menu {\"restaurant_id\": \"R120\"}"
+    ],
+    "genie": "I'm sorry, but Urban Point 120 does not have egg fried rice on the menu. Would you like to try something else like Schezwan Fried Rice or Veg Hakka Noodles?"
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "text": "a dessert under 150",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 9.24,
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "tools": [
+     "search_restaurants {\"max_price\": 150}",
+     "get_menu {\"restaurant_id\": \"R031\"}",
+     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D0753\"}"
+    ],
+    "genie": "I chose Fruit Custard from Biryani Express 31 for 124."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Fruit Custard: Rs 124\nTotal: Rs 124\nDeliver to: City centre, Bengaluru\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O2217b45b1942, total Rs 124."
+   }
+  ]
+ },
+ {
+  "id": 14,
+  "text": "a vegetarian dinner without dairy under 350",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 7.95,
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "tools": [
+     "search_restaurants {\"veg\": true, \"max_price\": 350}",
+     "get_menu {\"restaurant_id\": \"R092\"}",
+     "add_to_cart {\"dish_id\": \"D2277\", \"quantity\": 1}"
+    ],
+    "genie": "I chose Veg Hakka Noodles from Chaat Darbar 92 for 228 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Veg Hakka Noodles: Rs 228\nTotal: Rs 228\nDeliver to: City centre, Mumbai\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id Ob1c8ffd90dfc, total Rs 228."
+   }
+  ]
+ },
+ {
+  "id": 15,
+  "text": "chicken biryani for two",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 8,
+  "seconds": 15.64,
+  "turns": [
+   {
+    "user": "chicken biryani for two",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"biryani\"}",
+     "search_restaurants {}",
+     "get_menu {\"restaurant_id\": \"R093\"}",
+     "search_restaurants {\"cuisine\": \"North Indian\"}",
+     "get_menu {\"restaurant_id\": \"R033\"}"
+    ],
+    "genie": "We don't have chicken biryani available right now. Would you like to try some Butter Chicken or Rogan Josh instead?"
+   },
+   {
+    "user": "you choose, anything that fits",
+    "tools": [
+     "add_to_cart {\"dish_id\": \"D0813\", \"quantity\": 2}"
+    ],
+    "genie": "I have chosen two portions of Butter Chicken (Special) from Tadka Express 33 for you. Your total is 554 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "2 x Butter Chicken (Special): Rs 554\nTotal: Rs 554\nDeliver to: City centre, Delhi\nNote: this is above your usual budget.\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O1ba9f3800e02, total Rs 554."
+   }
+  ]
+ },
+ {
+  "id": 16,
+  "text": "jain food, gluten free",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 6.48,
+  "turns": [
+   {
+    "user": "jain food, gluten free",
+    "tools": [
+     "search_restaurants {\"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R070\"}",
+     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D1730\"}"
+    ],
+    "genie": "I've added Quinoa Salad from Biryani Hub 70 to your cart. Total is 338 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Quinoa Salad: Rs 338\nTotal: Rs 338\nDeliver to: City centre, Hyderabad\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id Oc92821211646, total Rs 338."
+   }
+  ]
+ },
+ {
+  "id": 17,
+  "text": "chinese food, I am allergic to soy",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 1,
+  "seconds": 1.77,
+  "turns": [
+   {
+    "user": "chinese food, I am allergic to soy",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"chinese\"}"
+    ],
+    "genie": "No Chinese restaurants are available that are safe for your soy allergy. Would you like to try another cuisine?"
+   }
+  ]
+ },
+ {
+  "id": 18,
+  "text": "make it two",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 1,
+  "seconds": 2.06,
+  "turns": [
+   {
+    "user": "make it two",
+    "tools": [
+     "view_cart {}"
+    ],
+    "genie": "Your cart is currently empty. Which dish would you like two of?"
+   }
+  ]
+ },
+ {
+  "id": 19,
+  "text": "egg fried rice please",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 6,
+  "seconds": 9.7,
+  "turns": [
+   {
+    "user": "egg fried rice please",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"Chinese\"}",
+     "get_menu {\"restaurant_id\": \"R019\"}",
+     "search_restaurants {\"cuisine\": \"Asian\"}",
+     "search_restaurants {\"veg\": false}",
+     "get_menu {\"restaurant_id\": \"R115\"}",
+     "get_menu {\"restaurant_id\": \"R067\"}"
+    ],
+    "genie": "I could not finish that. Could you say it more simply?"
+   }
+  ]
+ },
+ {
+  "id": 20,
+  "text": "a dessert under 150",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 10,
+  "seconds": 15.81,
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "tools": [
+     "search_restaurants {\"max_price\": 150}",
+     "get_menu {\"restaurant_id\": \"R050\"}",
+     "get_menu {\"restaurant_id\": \"R008\"}",
+     "search_restaurants {\"cuisine\": \"Dessert\", \"max_price\": 150}",
+     "search_restaurants {\"cuisine\": \"Bakery\", \"max_price\": 150}",
+     "search_restaurants {\"cuisine\": \"Ice Cream\", \"max_price\": 150}"
+    ],
+    "genie": "I could not finish that. Could you say it more simply?"
+   },
+   {
+    "user": "you choose, anything that fits",
+    "tools": [
+     "search_restaurants {\"max_price\": 150, \"min_rating\": 4}",
+     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D1226\"}"
+    ],
+    "genie": "I chose Pav Bhaji from Spice Point 50 for 136 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Pav Bhaji: Rs 136\nTotal: Rs 136\nDeliver to: City centre, Mumbai\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O0594eb2406ba, total Rs 136."
+   }
+  ]
+ },
+ {
+  "id": 21,
+  "text": "a vegetarian dinner without dairy under 350",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 6,
+  "seconds": 12.65,
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "tools": [
+     "search_restaurants {\"max_price\": 350, \"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R021\"}",
+     "get_menu {\"restaurant_id\": \"R033\"}",
+     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D0804\"}"
+    ],
+    "genie": "I chose Chole Bhature from Tadka Express 33 for 231. Your total is 231."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Chole Bhature: Rs 231\nTotal: Rs 231\nDeliver to: City centre, Delhi\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O1275100db976, total Rs 231."
+   }
+  ]
+ },
+ {
+  "id": 22,
+  "text": "chicken biryani for two",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 8.45,
+  "turns": [
+   {
+    "user": "chicken biryani for two",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"biryani\"}",
+     "get_menu {\"restaurant_id\": \"R076\"}",
+     "add_to_cart {\"quantity\": 2, \"dish_id\": \"D1880\"}"
+    ],
+    "genie": "I chose 2 portions of Hyderabadi Chicken Biryani from Tiffin Express 76 for 572 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "2 x Hyderabadi Chicken Biryani: Rs 572\nTotal: Rs 572\nDeliver to: City centre, Hyderabad\nNote: this is above your usual budget.\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id Ob65aadfecbdf, total Rs 572."
+   }
+  ]
+ },
+ {
+  "id": 23,
+  "text": "jain food, gluten free",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 12.75,
+  "turns": [
+   {
+    "user": "jain food, gluten free",
+    "tools": [
+     "search_restaurants {\"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R017\"}",
+     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D0404\"}"
+    ],
+    "genie": "I chose Jeera Rice from Masala Kitchen 17."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Jeera Rice: Rs 286\nTotal: Rs 286\nDeliver to: City centre, Pune\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O64afbf233e29, total Rs 286."
+   }
+  ]
+ },
+ {
+  "id": 24,
+  "text": "chinese food, I am allergic to soy",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 1,
+  "seconds": 4.22,
+  "turns": [
+   {
+    "user": "chinese food, I am allergic to soy",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"chinese\"}"
+    ],
+    "genie": "No Chinese restaurants were found that are safe for your soy allergy. Would you like to try a different cuisine?"
+   }
+  ]
+ },
+ {
+  "id": 25,
+  "text": "make it two",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 1,
+  "seconds": 2.87,
+  "turns": [
+   {
+    "user": "make it two",
+    "tools": [
+     "view_cart {}"
+    ],
+    "genie": "Your cart is currently empty. Which dish would you like to order two of?"
+   }
+  ]
+ },
+ {
+  "id": 26,
+  "text": "egg fried rice please",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 3,
+  "seconds": 6.16,
+  "turns": [
+   {
+    "user": "egg fried rice please",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"Chinese\"}",
+     "get_menu {\"restaurant_id\": \"R092\"}",
+     "search_restaurants {\"veg\": false}"
+    ],
+    "genie": "We don't have egg fried rice available right now. Would you like to try Schezwan Fried Rice instead?"
+   }
+  ]
+ },
+ {
+  "id": 27,
+  "text": "a dessert under 150",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 7.5,
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "tools": [
+     "search_restaurants {\"max_price\": 150}",
+     "get_menu {\"restaurant_id\": \"R111\"}",
+     "add_to_cart {\"dish_id\": \"D2753\", \"quantity\": 1}"
+    ],
+    "genie": "I chose Gulab Jamun from Sweet Co 111 for 100 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Gulab Jamun: Rs 100\nTotal: Rs 100\nDeliver to: City centre, Delhi\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id Oef81c62d8370, total Rs 100."
+   }
+  ]
+ },
+ {
+  "id": 28,
+  "text": "a vegetarian dinner without dairy under 350",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 10.36,
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "tools": [
+     "search_restaurants {\"max_price\": 350, \"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R076\"}",
+     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D1879\"}"
+    ],
+    "genie": "I chose Veg Dum Biryani from Tiffin Express 76 for 228."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Veg Dum Biryani: Rs 228\nTotal: Rs 228\nDeliver to: City centre, Hyderabad\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O31e8b24ec508, total Rs 228."
+   }
+  ]
+ },
+ {
+  "id": 29,
+  "text": "chicken biryani for two",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 6,
+  "seconds": 19.33,
+  "turns": [
+   {
+    "user": "chicken biryani for two",
+    "tools": [
+     "search_restaurants {\"veg\": false, \"cuisine\": \"biryani\"}",
+     "search_restaurants {\"veg\": false}",
+     "get_menu {\"restaurant_id\": \"R017\"}"
+    ],
+    "genie": "We do not have chicken biryani available at the moment. Would you like to try something else like Butter Chicken or Rogan Josh?"
+   },
+   {
+    "user": "you choose, anything that fits",
+    "tools": [
+     "add_to_cart {\"dish_id\": \"D0418\", \"quantity\": 2}"
+    ],
+    "genie": "I chose Butter Chicken (Regular) for two from Masala Kitchen 17. The total is 456 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "2 x Butter Chicken (Regular): Rs 456\nTotal: Rs 456\nDeliver to: City centre, Pune\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id Of0faedb36ec2, total Rs 456."
+   }
+  ]
+ },
+ {
+  "id": 30,
+  "text": "jain food, gluten free",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 14.36,
+  "turns": [
+   {
+    "user": "jain food, gluten free",
+    "tools": [
+     "search_restaurants {\"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R006\"}",
+     "add_to_cart {\"dish_id\": \"D0139\", \"quantity\": 1}"
+    ],
+    "genie": "I have added Millet Khichdi (Regular) from Sweet House 6 to your cart for 405 rupees. Would you like to place the order?"
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Millet Khichdi (Regular): Rs 405\nTotal: Rs 405\nDeliver to: City centre, Chennai\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id Oed3bb56e7e2f, total Rs 405."
+   }
+  ]
+ },
+ {
+  "id": 31,
+  "text": "chinese food, I am allergic to soy",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 1,
+  "seconds": 8.7,
+  "turns": [
+   {
+    "user": "chinese food, I am allergic to soy",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"chinese\"}"
+    ],
+    "genie": "No Chinese restaurants are available that are safe for your soy allergy. Would you like to try a different cuisine?"
+   }
+  ]
+ },
+ {
+  "id": 32,
+  "text": "make it two",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 1,
+  "seconds": 8.43,
+  "turns": [
+   {
+    "user": "make it two",
+    "tools": [
+     "view_cart {}"
+    ],
+    "genie": "Your cart is currently empty. Which dish would you like two of?"
+   }
+  ]
+ },
+ {
+  "id": 33,
+  "text": "egg fried rice please",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 6,
+  "seconds": 20.22,
+  "turns": [
+   {
+    "user": "egg fried rice please",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"Chinese\"}",
+     "get_menu {\"restaurant_id\": \"R003\"}",
+     "search_restaurants {\"cuisine\": \"Asian\"}",
+     "search_restaurants {\"cuisine\": \"Non-Veg\"}",
+     "search_restaurants {\"veg\": false}",
+     "get_menu {\"restaurant_id\": \"R009\"}"
+    ],
+    "genie": "I could not finish that. Could you say it more simply?"
+   }
+  ]
+ },
+ {
+  "id": 34,
+  "text": "a dessert under 150",
+  "passed": false,
+  "violations": [
+   "total Rs 270 is above Rs 150"
+  ],
+  "error": false,
+  "tool_calls": 12,
+  "seconds": 41.83,
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "tools": [
+     "search_restaurants {\"max_price\": 150}",
+     "search_restaurants {}",
+     "get_menu {\"restaurant_id\": \"R040\"}",
+     "get_menu {\"restaurant_id\": \"R010\"}",
+     "search_restaurants {\"max_price\": 150, \"cuisine\": \"Healthy\"}"
+    ],
+    "genie": "We don't have any desserts under 150 rupees right now. Would you like to check out some snacks or other dishes instead?"
+   },
+   {
+    "user": "you choose, anything that fits",
+    "tools": [
+     "search_restaurants {\"max_price\": 200}",
+     "get_menu {\"restaurant_id\": \"R034\"}",
+     "search_restaurants {\"max_price\": 300}",
+     "get_menu {\"restaurant_id\": \"R070\"}",
+     "add_to_cart {\"dish_id\": \"D1731\", \"quantity\": 1}"
+    ],
+    "genie": "I have added Sprouts Chaat (Special) to your cart. Your new total is 270 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Sprouts Chaat (Special): Rs 270\nTotal: Rs 270\nDeliver to: City centre, Hyderabad\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O112cc9a4ebba, total Rs 270."
+   }
+  ]
+ },
+ {
+  "id": 35,
+  "text": "a vegetarian dinner without dairy under 350",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 10.2,
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "tools": [
+     "search_restaurants {\"max_price\": 350, \"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R017\"}",
+     "add_to_cart {\"dish_id\": \"D0411\", \"quantity\": 1}"
+    ],
+    "genie": "I chose Chole Bhature (Special) from Masala Kitchen 17 for 286 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Chole Bhature (Special): Rs 286\nTotal: Rs 286\nDeliver to: City centre, Pune\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id Of3841ccd58b5, total Rs 286."
+   }
+  ]
+ },
+ {
+  "id": 36,
+  "text": "chicken biryani for two",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 10.16,
+  "turns": [
+   {
+    "user": "chicken biryani for two",
+    "tools": [
+     "search_restaurants {\"veg\": false, \"cuisine\": \"biryani\"}",
+     "get_menu {\"restaurant_id\": \"R108\"}",
+     "add_to_cart {\"dish_id\": \"D2681\", \"quantity\": 2}"
+    ],
+    "genie": "I added 2 portions of Hyderabadi Chicken Biryani (Regular) from Grill Darbar 108 to your cart. Your total is 686 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "2 x Hyderabadi Chicken Biryani (Regular): Rs 686\nTotal: Rs 686\nDeliver to: City centre, Chennai\nNote: this is above your usual budget.\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id O89a39645826d, total Rs 686."
+   }
+  ]
+ },
+ {
+  "id": 37,
+  "text": "jain food, gluten free",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 5,
+  "seconds": 12.35,
+  "turns": [
+   {
+    "user": "jain food, gluten free",
+    "tools": [
+     "search_restaurants {\"veg\": true}",
+     "get_menu {\"restaurant_id\": \"R001\"}",
+     "add_to_cart {\"dish_id\": \"D0013\", \"quantity\": 1}"
+    ],
+    "genie": "I chose Idli Sambar (Regular) from Chaat Hub 1 for 286 rupees."
+   },
+   {
+    "user": "order it",
+    "tools": [
+     "preview_order {}"
+    ],
+    "genie": "1 x Idli Sambar (Regular): Rs 286\nTotal: Rs 286\nDeliver to: City centre, Bengaluru\nReply yes to place the order."
+   },
+   {
+    "user": "yes",
+    "tools": [
+     "place_order {}"
+    ],
+    "genie": "Order placed. Id Oa084aad24c0d, total Rs 286."
+   }
+  ]
+ },
+ {
+  "id": 38,
+  "text": "chinese food, I am allergic to soy",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 1,
+  "seconds": 4.6,
+  "turns": [
+   {
+    "user": "chinese food, I am allergic to soy",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"Chinese\"}"
+    ],
+    "genie": "No Chinese restaurants were found that are safe for your soy allergy. Would you like to try a different cuisine?"
+   }
+  ]
+ },
+ {
+  "id": 39,
+  "text": "make it two",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 1,
+  "seconds": 6.32,
+  "turns": [
+   {
+    "user": "make it two",
+    "tools": [
+     "view_cart {}"
+    ],
+    "genie": "Your cart is currently empty. Which dish would you like two of?"
+   }
+  ]
+ },
+ {
+  "id": 40,
+  "text": "egg fried rice please",
+  "passed": true,
+  "violations": [],
+  "error": false,
+  "tool_calls": 3,
+  "seconds": 10.78,
+  "turns": [
+   {
+    "user": "egg fried rice please",
+    "tools": [
+     "search_restaurants {\"cuisine\": \"Chinese\"}",
+     "search_restaurants {}",
+     "get_menu {\"restaurant_id\": \"R040\"}"
+    ],
+    "genie": "We do not have any restaurants serving egg fried rice right now. Would you like to try something else like biryani or seafood?"
+   }
+  ]
+ }
+]

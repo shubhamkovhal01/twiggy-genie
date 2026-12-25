@@ -26,6 +26,13 @@ mcp = MCPServer(
 
 # ---------- output shapes (these become the tools' output schemas) ----------
 
+class DishHit(BaseModel):
+    id: str
+    name: str
+    price: int
+    spice_level: int
+
+
 class RestaurantSummary(BaseModel):
     id: str
     name: str
@@ -33,6 +40,7 @@ class RestaurantSummary(BaseModel):
     rating: float
     eta_minutes: int
     matching_dishes: int
+    dishes: list[DishHit] = []
 
 
 class SearchResults(BaseModel):
@@ -115,10 +123,16 @@ def search_restaurants(
     max_price: int | None = None,
     min_rating: float | None = None,
     max_eta: int | None = None,
+    dish: str | None = None,
 ) -> SearchResults:
     """Find open restaurants in the user's city with dishes safe for their diet and allergies.
-    max_price is per dish in rupees, max_eta is delivery minutes."""
-    found = call(ctx, catalog.search_restaurants, cuisine, veg, max_price, min_rating, max_eta)
+    max_price is per dish in rupees, max_eta is delivery minutes.
+    To find a food, set dish to part of its name (several allowed, comma separated), for example
+    "biryani" or "gulab jamun, rasmalai, brownie, custard, chikki" for desserts. The matching
+    dishes come back with ids. An empty result means nothing safe for this user matches.
+    cuisine is one of: Biryani, Chinese, Desserts, Healthy, North Indian, Seafood,
+    South Indian, Street Food."""
+    found = call(ctx, catalog.search_restaurants, cuisine, veg, max_price, min_rating, max_eta, dish)
     return SearchResults(restaurants=found)
 
 

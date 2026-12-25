@@ -4,6 +4,7 @@ The model can search, edit the cart and preview. It is never given place_order:
 only this code calls it, after the user types a clear yes to a preview.
 """
 
+import asyncio
 import json
 import os
 import re
@@ -29,7 +30,12 @@ RULES = """You are Genie, a food ordering assistant for Twiggy. Prices are in ru
 Use only dishes, ids and prices returned by tools; never invent them.
 The tools already apply the user's saved diet and allergies. If the user mentions a new
 allergy or diet limit in chat, never choose a dish that breaks it.
-If the request is too vague to act on, ask ONE short question. Otherwise act, then say what you chose.
+If the message names no dish, cuisine, taste, meal or budget ("something nice", "I'm hungry"),
+ask ONE short question before using any tool. Otherwise act, then say what you chose.
+To find a food, use search_restaurants with dish: do not open menus one by one.
+When you choose a dish yourself, it must fit every limit the user gave earlier (price, time,
+kind of food). If nothing fits, say so and add nothing.
+If a food is missing, it may be because of their diet or allergy: say so.
 add_to_cart sets the quantity of a dish; 0 removes it.
 If the user asks for a quantity or dish, do it, even if it passes a price they mentioned earlier;
 then tell them the new total. Never change the cart in a way they did not ask for.
@@ -63,8 +69,12 @@ async def ask_model(contents, declarations):
     body = {"systemInstruction": {"parts": [{"text": RULES}]}, "contents": contents,
             "tools": [{"functionDeclarations": declarations}]}
     async with httpx2.AsyncClient(timeout=45) as client:
-        response = await client.post(url, json=body,
-                                     headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+        for attempt in range(3):
+            response = await client.post(url, json=body,
+                                         headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+            if response.status_code not in (500, 503) or attempt == 2:
+                break
+            await asyncio.sleep(2)  # the model is busy for a moment: try again
     if response.status_code == 429:
         raise RuntimeError("The AI is at its free limit. Please wait a minute and try again.")
     if response.status_code != 200:

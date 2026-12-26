@@ -103,6 +103,11 @@ def place(body: PlaceOrder, user: User = Depends(current_user), session: Session
     return run(orders.place_order, session, user, body.confirmation_id, body.confirm_large_order)
 
 
+@app.get("/api/orders")
+def history(user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return orders.list_orders(session, user)
+
+
 @app.get("/api/orders/{order_id}")
 def track(order_id: str, user: User = Depends(current_user), session: Session = Depends(get_session)):
     return run(orders.track_order, session, user, order_id)

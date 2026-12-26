@@ -146,10 +146,14 @@ def update_profile(
     user: User = Depends(current_user),
     session: Session = Depends(get_session),
 ):
+    rules = (user.diet, sorted(user.allergens), user.city)
     for field, value in checked_profile(session, profile).items():
         setattr(user, field, value)
-    # the old cart and chat were made under the old rules, so start clean
-    session.execute(delete(CartItem).where(CartItem.user_id == user.id))
-    session.execute(delete(Chat).where(Chat.user_id == user.id))
+    if rules != (user.diet, sorted(user.allergens), user.city):
+        # the old cart and chat were made under the old rules, so start clean
+        session.execute(delete(CartItem).where(CartItem.user_id == user.id))
+        session.execute(delete(Chat).where(Chat.user_id == user.id))
+    elif chat := session.get(Chat, user.id):
+        chat.pending = None  # a new address needs a new bill before "yes"
     session.commit()
     return show_profile(user)

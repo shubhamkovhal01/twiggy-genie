@@ -77,6 +77,7 @@ class CartLine(BaseModel):
 
 class Cart(BaseModel):
     restaurant_id: str | None
+    restaurant_name: str | None = None
     items: list[CartLine]
     total: int
     over_budget: bool

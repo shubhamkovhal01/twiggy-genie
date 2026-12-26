@@ -23,7 +23,9 @@ def view_cart(session, user):
         items.append({"dish_id": dish.id, "name": dish.name, "quantity": item.quantity,
                       "price": dish.price, "line_total": dish.price * item.quantity})
     total = sum(i["line_total"] for i in items)  # prices come from our database only
-    return {"restaurant_id": restaurant_id, "items": items, "total": total,
+    restaurant = session.get(Restaurant, restaurant_id) if restaurant_id else None
+    return {"restaurant_id": restaurant_id, "restaurant_name": restaurant.name if restaurant else None,
+            "items": items, "total": total,
             "over_budget": total > user.budget,
             "needs_extra_confirmation": needs_extra_confirmation(total)}
 

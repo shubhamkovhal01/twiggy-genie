@@ -5,116 +5,155 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Twiggy Genie</title>
 <style>
+  :root { --brand: #e8590c; --soft: #fff1e6; --ink: #1f1f24; --muted: #6b6b76; --line: #ececf0; --ok: #1a7f46; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, sans-serif; background: #faf6f1; color: #222; }
-  header { padding: 14px 20px; background: #e85d04; color: #fff; display: flex; justify-content: space-between; }
-  header button { background: transparent; color: #fff; border: 1px solid #fff; }
-  button { padding: 9px 16px; border: 0; border-radius: 8px; background: #e85d04; color: #fff; cursor: pointer; }
-  button:disabled { opacity: .5; }
-  input, select { padding: 9px; border: 1px solid #ccc; border-radius: 8px; font: inherit; }
-  #setup { max-width: 420px; margin: 40px auto; display: grid; gap: 10px; padding: 0 16px; }
-  header button { margin-left: 6px; }
-  #account { display: grid; gap: 10px; }
-  #app { display: flex; flex-wrap: wrap; gap: 16px; max-width: 1000px; margin: 16px auto; padding: 0 16px; }
-  #chat { flex: 2 1 380px; display: flex; flex-direction: column; height: 76vh; }
-  #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-  .msg { padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; max-width: 85%; background: #fff; }
-  .me { align-self: flex-end; background: #ffe5cc; }
-  .tool { font: 12px ui-monospace, monospace; color: #666; }
-  #form { display: flex; gap: 8px; margin-top: 8px; }
-  #text { flex: 1; }
-  aside { flex: 1 1 240px; background: #fff; border-radius: 12px; padding: 14px; align-self: flex-start; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f6f6f8; color: var(--ink); }
   [hidden] { display: none !important; }
+  header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .logo { font-weight: 800; font-size: 20px; color: var(--brand); }
+  #who { font-size: 13px; color: var(--muted); margin-left: 10px; }
+  button { font: inherit; font-weight: 600; padding: 9px 16px; border: 1px solid var(--brand); border-radius: 10px; background: var(--brand); color: #fff; cursor: pointer; }
+  button.ghost { background: #fff; color: var(--brand); }
+  button.small { padding: 5px 12px; font-size: 13px; }
+  button:disabled { opacity: .5; }
+  input, select { font: inherit; padding: 10px; border: 1px solid #d5d5dc; border-radius: 10px; background: #fff; }
+  #setup { max-width: 440px; margin: 28px auto; padding: 24px; display: grid; gap: 10px; background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.06); }
+  #account, #prefs, #setup label { display: grid; gap: 8px; }
+  #allergens { display: flex; flex-wrap: wrap; gap: 8px; }
+  #setup #allergens label { display: flex; gap: 4px; }
+  #setupError { color: #b42318; margin: 0; }
+  #app { display: flex; flex-wrap: wrap; gap: 18px; max-width: 1100px; margin: 18px auto; padding: 0 16px; align-items: flex-start; }
+  #main { flex: 3 1 460px; min-width: 0; }
+  aside { flex: 1 1 280px; position: sticky; top: 80px; display: grid; gap: 14px; }
+  .box { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .box h3 { margin: 0 0 10px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  #log { height: 58vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+  .msg { padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; max-width: 85%; background: #f1f1f4; flex: none; }
+  .me { align-self: flex-end; background: var(--soft); }
+  details { font: 12px ui-monospace, monospace; color: var(--muted); flex: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .chips button { background: var(--soft); color: var(--brand); border-color: transparent; border-radius: 999px; }
+  #form, #search { display: flex; gap: 8px; }
+  #text, #query { flex: 1; min-width: 0; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; flex: none; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+  .card b { line-height: 1.3; }
+  .card .row { margin-top: auto; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .veg { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--ok); margin-right: 6px; }
+  .veg.egg { background: #d99200; } .veg.nonveg { background: #b42318; }
+  .step button { padding: 2px 10px; }
+  .step span { min-width: 22px; display: inline-block; text-align: center; font-weight: 700; }
+  #results { max-height: 62vh; overflow-y: auto; margin-top: 12px; display: grid; gap: 10px; }
+  .status { font-weight: 800; color: var(--ok); }
+  #setup h2 { margin: 0; }
+  .password { display: flex; gap: 8px; }
+  .password input { flex: 1; min-width: 0; }
+  button.link { background: none; border: 0; color: var(--brand); padding: 4px; text-decoration: underline; }
+  .or { text-align: center; color: var(--muted); font-size: 13px; }
+  .order + .order { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+  code { word-break: break-all; }
+  :focus-visible { outline: 3px solid #1f1f24; outline-offset: 2px; }
+  @media (max-width: 700px) { aside { position: static; } #log { height: 50vh; } }
 </style>
 </head>
 <body>
-<header><strong>Twiggy Genie</strong>
+<header>
+  <div><span class="logo">Twiggy Genie</span><span id="who"></span></div>
   <span id="menu" hidden>
-    <button id="copy">Copy my token</button>
-    <button id="edit">Edit profile</button>
-    <button id="logout">Log out</button>
+    <button class="ghost small" id="connectButton" aria-expanded="false">Connect AI app</button>
+    <button class="ghost small" id="edit">Edit profile</button>
+    <button class="ghost small" id="logout">Log out</button>
   </span>
 </header>
 
 <form id="setup" hidden>
+  <h2 id="title">Log in</h2>
   <div id="account">
-    <h2>Log in or sign up</h2>
-    <label>Email <input id="email" type="email" autocomplete="username" maxlength="100"></label>
-    <label>Password <input id="password" type="password" autocomplete="current-password" maxlength="100" placeholder="8 or more characters"></label>
-    <button type="button" id="login">Log in</button>
+    <label>Email <input id="email" type="email" autocomplete="username" maxlength="100" required></label>
+    <label for="password">Password</label>
+    <div class="password">
+      <input id="password" type="password" autocomplete="current-password" maxlength="100" required>
+      <button type="button" class="ghost small" id="peek" aria-pressed="false">Show</button>
+    </div>
+    <button type="button" class="link" id="forgot">Forgot password?</button>
+    <button id="submit">Log in</button>
+    <button type="button" class="link" id="switch">New here? Create an account</button>
+    <div class="or">or</div>
+    <button type="button" class="ghost" id="guest">Continue as guest</button>
   </div>
-  <h3 id="profileTitle">New here? Tell us about you</h3>
-  <label>Diet <select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select></label>
-  <label>City <select id="city"><option>Pune</option><option>Mumbai</option><option>Delhi</option><option>Bengaluru</option><option>Hyderabad</option><option>Chennai</option></select></label>
-  <label>Delivery address <input id="address" maxlength="200" autocomplete="street-address"></label>
-  <label>Budget (Rs) <input id="budget" type="number" value="500" min="1"></label>
-  <div id="allergens">Allergies:</div>
-  <button type="button" id="signup">Sign up</button>
-  <button type="button" id="guest">Try without an account</button>
-  <button type="button" id="saveProfile">Save profile</button>
-  <button type="button" id="cancel">Cancel</button>
-  <p id="setupError"></p>
+  <div id="prefs">
+    <p class="meta" id="hint"></p>
+    <label>City <select id="city"><option>Pune</option><option>Mumbai</option><option>Delhi</option><option>Bengaluru</option><option>Hyderabad</option><option>Chennai</option></select></label>
+    <label>Diet <select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select></label>
+    <div id="allergens">Allergies:</div>
+    <label>Budget (Rs) <input id="budget" type="number" value="500" min="1"></label>
+    <label id="addressField">Delivery address <input id="address" maxlength="200" autocomplete="street-address"></label>
+    <button type="button" id="saveProfile">Save</button>
+    <button type="button" class="ghost" id="cancel">Skip for now</button>
+  </div>
+  <p id="setupError" role="alert"></p>
 </form>
 
 <main id="app" hidden>
-  <section id="chat">
-    <div id="log"></div>
-    <form id="form">
-      <input id="text" placeholder="Something spicy under 300" autocomplete="off" required maxlength="500">
-      <button id="send">Send</button>
-    </form>
+  <section id="main" class="box">
+    <div class="tabs">
+      <button id="tabChat" class="small">Ask Genie</button>
+      <button id="tabBrowse" class="small ghost">Browse restaurants</button>
+    </div>
+    <div id="chat">
+      <div id="log"></div>
+      <div class="chips" id="chips"></div>
+      <form id="form">
+        <input id="text" placeholder="What are you craving?" autocomplete="off" required maxlength="500">
+        <button id="send">Send</button>
+      </form>
+    </div>
+    <div id="browse" hidden>
+      <form id="search">
+        <input id="query" placeholder="Search a dish, e.g. biryani" maxlength="60">
+        <button>Search</button>
+      </form>
+      <div id="results"></div>
+    </div>
   </section>
-  <aside><h3>Your cart</h3><div id="cart">Empty</div></aside>
+  <aside>
+    <div class="box" id="connect" hidden>
+      <h3>Connect AI app (MCP)</h3>
+      <p class="meta">Order from Claude Desktop, Cursor or MCP Inspector. Add this address and send your token as a Bearer header. The token stops working when you log out.</p>
+      <p><code id="mcpUrl"></code></p>
+      <button type="button" class="small" id="copy">Copy my token</button>
+    </div>
+    <div class="box" id="tracker" hidden></div>
+    <div class="box"><h3>Your cart</h3><div id="cart">Empty</div></div>
+  </aside>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
-let token = null;
-try { token = localStorage.getItem("genie-token"); } catch (e) {}
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+};
+let token = store.get("genie-token");
+let mode = null;  // null = shop; "login", "signup", "onboard" or "edit" = forms
+let tracking = null;
+
+// every text goes in with textContent, so nothing from the server can run as HTML
+function el(tag, props, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(Boolean));
+  return node;
+}
+const button = (text, onclick, cls = "small") => el("button", { type: "button", textContent: text, onclick, className: cls });
 
 for (const a of ["dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"]) {
-  const label = document.createElement("label");
-  const box = document.createElement("input");
-  box.type = "checkbox"; box.value = a;
-  label.append(" ", box, a.replace("_", " "));
-  $("allergens").append(label);
+  $("allergens").append(el("label", {}, el("input", { type: "checkbox", value: a }), a.replace("_", " ")));
 }
-
-let editing = false;
-
-function show() {
-  $("setup").hidden = !!token && !editing;
-  $("app").hidden = !token || editing;
-  $("menu").hidden = !token || editing;
-  $("account").hidden = $("signup").hidden = $("guest").hidden = editing;
-  $("saveProfile").hidden = $("cancel").hidden = !editing;
-  $("profileTitle").textContent = editing ? "Your profile (saving empties the cart)" : "New here? Tell us about you";
-  $("setupError").textContent = "";
-  if (token && !editing) refreshCart();
-}
-
-function add(text, cls) {
-  const div = document.createElement("div");
-  div.className = cls;
-  div.textContent = text;  // textContent: nothing from the server is run as HTML
-  $("log").append(div);
-  $("log").scrollTop = $("log").scrollHeight;
-}
-
-function forget() {
-  token = null;
-  editing = false;
-  try { localStorage.removeItem("genie-token"); } catch (e) {}
-  $("log").replaceChildren();
-  show();
-}
-
-function profile() {
-  return {
-    diet: $("diet").value, city: $("city").value, address: $("address").value,
-    budget: Number($("budget").value),
-    allergens: [...$("allergens").querySelectorAll("input:checked")].map(b => b.value)
-  };
+for (const idea of ["Something spicy under 300", "A dessert", "Dinner ideas", "Surprise me, you choose"]) {
+  $("chips").append(button(idea, () => sendMessage(idea)));
 }
 
 function api(method, path, body) {
@@ -122,83 +161,287 @@ function api(method, path, body) {
   if (token) headers.Authorization = "Bearer " + token;
   return fetch(path, { method, headers, body: body && JSON.stringify(body) });
 }
-
 async function problem(response) {
   const detail = (await response.json().catch(() => ({}))).detail;
-  if (typeof detail === "string") return detail;
-  return "Please check: a valid email, a password of 8 or more characters, and a budget above 0.";
+  return typeof detail === "string" ? detail : "Please check: a valid email, a password of 8 or more characters, and a budget above 0.";
 }
 
-// show the message right under the button that was pressed
-function tell(button, text) {
-  $(button).after($("setupError"));
-  $("setupError").textContent = text;
+/* ---------- account ---------- */
+const TITLES = { login: "Log in", signup: "Create your account", onboard: "Make it yours (optional)", edit: "Your profile" };
+const DEFAULTS = { diet: "veg", city: "Pune", budget: 500, allergens: [] };
+
+function show() {
+  if (!token && mode !== "signup") mode = "login";
+  const account = mode === "login" || mode === "signup";
+  $("setup").hidden = !mode;
+  $("app").hidden = $("menu").hidden = !!mode;
+  $("account").hidden = !account;
+  $("prefs").hidden = account;
+  $("title").textContent = TITLES[mode] || "";
+  $("submit").textContent = mode === "signup" ? "Create account" : "Log in";
+  $("switch").textContent = mode === "signup" ? "Have an account? Log in" : "New here? Create an account";
+  $("forgot").hidden = mode !== "login";
+  $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
+  $("password").placeholder = mode === "signup" ? "8 or more characters" : "";
+  $("addressField").hidden = mode !== "edit";
+  $("cancel").textContent = mode === "edit" ? "Cancel" : "Skip for now";
+  $("hint").textContent = mode === "edit" ? "Changing city, diet or allergies empties the cart."
+    : "Allergies? Tick them now so Genie never adds them. If you skip: Pune, veg, no allergies.";
+  $("setupError").textContent = "";
+  if (!mode) { loadProfile(); refreshCart(); loadOrders(); }
 }
 
-async function start(button, path, body) {
-  if (body.password !== undefined && body.password.length < 8) return tell(button, "The password needs 8 or more characters.");
-  tell(button, "");
-  const response = await api("POST", path, body);
-  if (!response.ok) return tell(button, await problem(response));
-  token = (await response.json()).token;
-  try { localStorage.setItem("genie-token", token); } catch (e) {}
-  $("password").value = "";
+function fill(p) {
+  for (const id of ["diet", "city", "budget", "address"]) $(id).value = p[id] ?? "";
+  for (const box of $("allergens").querySelectorAll("input")) box.checked = p.allergens.includes(box.value);
+}
+
+function forget() {
+  token = null; mode = "login";
+  store.set("genie-token");
+  parked = {}; keepParked();
+  clearTimeout(tracking);
+  $("log").replaceChildren(); $("results").replaceChildren(); $("who").textContent = "";
+  $("tracker").hidden = $("connect").hidden = true;
   show();
 }
 
-const account = () => ({ email: $("email").value.trim(), password: $("password").value });
-$("setup").onsubmit = event => { event.preventDefault(); if (!editing) $("login").click(); };
-$("login").onclick = () => start("login", "/api/auth/login", account());
-$("signup").onclick = () => start("signup", "/api/auth/signup", { ...account(), ...profile() });
-$("guest").onclick = () => start("guest", "/api/eval/token", profile());
-
-$("edit").onclick = async () => {
+async function loadProfile() {
   const response = await api("GET", "/api/profile");
   if (response.status === 401) return forget();
-  const saved = await response.json();
-  for (const id of ["diet", "city", "budget", "address"]) $(id).value = saved[id] ?? "";
-  for (const box of $("allergens").querySelectorAll("input")) box.checked = saved.allergens.includes(box.value);
-  editing = true;
+  const p = await response.json();
+  $("who").textContent = [p.city, p.diet, p.allergens.length && "no " + p.allergens.join(", ").replace("_", " "), "budget Rs " + p.budget].filter(Boolean).join(" · ");
+  // only offer the dessert shortcut where there is a dessert to order
+  const sweet = await api("GET", "/api/restaurants?dish=gulab,rasmalai,brownie,custard,chikki");
+  const chip = [...$("chips").children].find(c => c.textContent === "A dessert");
+  if (sweet.ok) chip.hidden = !(await sweet.json()).length;
+  return p;
+}
+
+const profile = () => ({
+  diet: $("diet").value, city: $("city").value, address: $("address").value,
+  budget: Number($("budget").value),
+  allergens: [...$("allergens").querySelectorAll("input:checked")].map(b => b.value)
+});
+
+const tell = text => $("setupError").textContent = text;
+
+async function start(path, body, next) {
+  tell("");
+  const response = await api("POST", path, body);
+  if (!response.ok) return tell(await problem(response));
+  token = (await response.json()).token;
+  store.set("genie-token", token);
+  $("password").value = "";
+  if (next === "onboard") fill(DEFAULTS);
+  mode = next;
   show();
+}
+
+$("setup").onsubmit = event => {
+  event.preventDefault();
+  if (mode !== "login" && mode !== "signup") return $("saveProfile").click();
+  const account = { email: $("email").value.trim(), password: $("password").value };
+  if (account.password.length < 8) return tell("The password needs 8 or more characters.");
+  if (mode === "login") start("/api/auth/login", account, null);
+  else start("/api/auth/signup", { ...account, ...DEFAULTS }, "onboard");
 };
-$("cancel").onclick = () => { editing = false; show(); };
+$("guest").onclick = () => start("/api/eval/token", DEFAULTS, "onboard");
+$("switch").onclick = () => { mode = mode === "signup" ? "login" : "signup"; show(); };
+$("forgot").onclick = () => tell("Password reset by email is not available in this demo. Create a new account or continue as guest.");
+$("peek").onclick = () => {
+  const hidden = $("password").type === "password";
+  $("password").type = hidden ? "text" : "password";
+  $("peek").textContent = hidden ? "Hide" : "Show";
+  $("peek").setAttribute("aria-pressed", hidden);
+};
+$("edit").onclick = async () => {
+  const saved = await loadProfile();
+  if (!saved) return;
+  fill(saved);
+  mode = "edit"; show();
+};
+$("cancel").onclick = () => { mode = null; show(); };
 $("saveProfile").onclick = async () => {
   const response = await api("PUT", "/api/profile", profile());
-  if (!response.ok) return tell("saveProfile", await problem(response));
-  editing = false;
-  $("log").replaceChildren();
+  if (!response.ok) return tell(await problem(response));
+  mode = null;
+  parked = {}; keepParked();
+  $("log").replaceChildren(); $("results").replaceChildren();
   show();
 };
 $("logout").onclick = async () => { await api("POST", "/api/auth/logout"); forget(); };
+$("connectButton").onclick = () => {
+  $("connect").hidden = !$("connect").hidden;
+  $("connectButton").setAttribute("aria-expanded", !$("connect").hidden);
+  $("mcpUrl").textContent = location.origin + "/mcp";
+};
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(token); $("copy").textContent = "Copied"; }
   catch (e) { $("copy").textContent = "Copy failed"; }
   setTimeout(() => $("copy").textContent = "Copy my token", 1500);
 };
 
-async function refreshCart() {
-  const response = await fetch("/api/cart", { headers: { Authorization: "Bearer " + token } });
-  if (response.status === 401) return forget();
-  const cart = await response.json();
-  $("cart").textContent = cart.items.length
-    ? cart.items.map(i => `${i.quantity} x ${i.name}  Rs ${i.line_total}`).join("\n") + `\n\nTotal  Rs ${cart.total}`
-    : "Empty";
-  $("cart").style.whiteSpace = "pre-wrap";
+/* ---------- dishes and cart ---------- */
+function dishCard(d) {
+  const facts = [d.rating && "★ " + d.rating, "🌶".repeat(d.spice_level || 0)].filter(Boolean).join(" · ");
+  return el("div", { className: "card" },
+    el("b", {}, d.veg_type && el("span", { className: "veg " + d.veg_type.replace("-", "") }), d.name),
+    d.restaurant && el("span", { className: "meta", textContent: d.restaurant }),
+    el("span", { className: "meta", textContent: facts }),
+    el("div", { className: "row" }, el("strong", { textContent: "Rs " + d.price }), button("Add", () => addDish(d.dish_id || d.id))));
 }
 
-$("form").onsubmit = async event => {
-  event.preventDefault();
-  const message = $("text").value.trim();
-  if (!message) return;
-  add(message, "msg me");
-  $("text").value = "";
+async function setQuantity(dish_id, quantity) {
+  const response = await api("POST", "/api/cart/items", { dish_id, quantity });
+  if (!response.ok) return response;
+  drawCart(await response.json());
+  return response;
+}
+
+// One cart per restaurant: the server holds the active one, this browser keeps the others
+let parked = {};
+try { parked = JSON.parse(store.get("genie-carts")) || {}; } catch (e) {}
+const keepParked = () => store.set("genie-carts", Object.keys(parked).length ? JSON.stringify(parked) : "");
+const getCart = async () => (await api("GET", "/api/cart")).json();
+
+async function park(cart) {
+  if (!cart.items.length) return;
+  parked[cart.restaurant_name] = cart.items.map(i => ({ dish_id: i.dish_id, quantity: i.quantity, line_total: i.line_total }));
+  keepParked();
+  for (const item of cart.items) await setQuantity(item.dish_id, 0);
+}
+
+async function switchCart(name) {
+  const items = parked[name];
+  delete parked[name];
+  await park(await getCart());
+  keepParked();
+  let failed = "";
+  for (const item of items) {  // added through the API again, so every safety check runs again
+    const response = await setQuantity(item.dish_id, item.quantity);
+    if (!response.ok) failed = await problem(response);
+  }
+  refreshCart();
+  if (failed) alert(failed);
+}
+
+async function addDish(dishId) {
+  const cart = await getCart();
+  const line = cart.items.find(i => i.dish_id === dishId);
+  let response = await setQuantity(dishId, line ? line.quantity + 1 : 1);
+  if (response.ok) return;
+  let why = await problem(response);
+  if (why.includes("another restaurant")) {
+    await park(cart);
+    response = await setQuantity(dishId, 1);
+    if (response.ok) return;
+    why = await problem(response);
+    await switchCart(cart.restaurant_name);  // put the old cart back
+  }
+  alert(why);
+}
+
+function otherCarts() {
+  const names = Object.keys(parked);
+  if (!names.length) return null;
+  return el("div", { style: "margin-top:14px" },
+    el("p", { className: "meta", textContent: "Other carts (order one at a time)" }),
+    ...names.map(name => el("div", { className: "row order" },
+      el("span", { textContent: name + " · Rs " + parked[name].reduce((sum, i) => sum + i.line_total, 0) }),
+      button("Open", () => switchCart(name), "small ghost"))));
+}
+
+function drawCart(cart) {
+  if (!cart.items.length) return $("cart").replaceChildren(...[el("span", { className: "meta", textContent: "Empty. Ask Genie or browse to add food." }), otherCarts()].filter(Boolean));
+  const change = async (item, by) => {
+    const response = await setQuantity(item.dish_id, item.quantity + by);
+    if (!response.ok) alert(await problem(response));
+  };
+  $("cart").replaceChildren(
+    el("p", { className: "meta", textContent: "From " + cart.restaurant_name }),
+    ...cart.items.map(i => el("div", { className: "row", style: "margin-bottom:8px" },
+      el("span", { textContent: i.name }),
+      el("span", { className: "step row" }, button("−", () => change(i, -1), "small ghost"), el("span", { textContent: i.quantity }), button("+", () => change(i, 1), "small ghost")))),
+    el("div", { className: "row" }, el("strong", { textContent: "Total" }), el("strong", { textContent: "Rs " + cart.total })),
+    el("p", { className: "meta", textContent: cart.over_budget ? "Above your usual budget." : "" }),
+    button("Checkout", checkout, ""),
+    otherCarts() || "");
+}
+
+async function refreshCart() {
+  const response = await api("GET", "/api/cart");
+  if (response.status === 401) return forget();
+  drawCart(await response.json());
+}
+
+/* ---------- checkout without the AI: the click on "Place order" is the yes ---------- */
+async function checkout() {
+  const saved = await (await api("GET", "/api/profile")).json();
+  const response = await api("POST", "/api/orders/preview");
+  if (!response.ok) return alert(await problem(response));
+  const p = await response.json();
+  const address = el("input", { value: saved.address || "", maxLength: 200, autocomplete: "street-address", placeholder: "City centre, " + saved.city, style: "width:100%" });
+  $("cart").replaceChildren(
+    ...p.items.map(i => el("div", { className: "row" }, el("span", { textContent: i.quantity + " x " + i.name }), el("span", { textContent: "Rs " + i.line_total }))),
+    el("div", { className: "row" }, el("strong", { textContent: "To pay" }), el("strong", { textContent: "Rs " + p.total })),
+    el("label", { className: "meta" }, "Delivery address", address),
+    el("div", { className: "row", style: "margin-top:10px" }, button("Back", refreshCart, "ghost"), button("Place order", () => place(p, saved, address.value.trim()), "")));
+}
+
+async function place(p, saved, address) {
+  if (p.needs_extra_confirmation && !confirm("This order is Rs " + p.total + ", above Rs 2000. Are you sure?")) return;
+  if (address !== (saved.address || "")) {
+    const update = await api("PUT", "/api/profile", { ...saved, address });
+    if (!update.ok) return alert(await problem(update));
+    const fresh = await api("POST", "/api/orders/preview");
+    if (!fresh.ok) return alert(await problem(fresh));
+    p = await fresh.json();
+  }
+  const response = await api("POST", "/api/orders", { confirmation_id: p.confirmation_id, confirm_large_order: p.needs_extra_confirmation });
+  if (!response.ok) alert(await problem(response));
+  else loadOrders();
+  refreshCart();
+}
+
+/* ---------- order history and tracking ---------- */
+const STEPS = { PLACED: "Order placed", ACCEPTED: "Restaurant accepted", PREPARING: "Being prepared", OUT_FOR_DELIVERY: "Out for delivery", DELIVERED: "Delivered", CANCELLED: "Cancelled" };
+
+async function loadOrders() {
+  clearTimeout(tracking);
+  const response = await api("GET", "/api/orders");
+  if (!response.ok) return;
+  const list = await response.json();
+  clearTimeout(tracking);  // a second call may have run while we waited
+  $("tracker").hidden = !list.length;
+  $("tracker").replaceChildren(el("h3", { textContent: "Your orders" }), ...list.map(order => el("div", { className: "order" },
+    el("div", { className: "status", textContent: STEPS[order.status] || order.status }),
+    el("div", { textContent: order.items.map(i => i.quantity + " x " + i.name).join(", ") }),
+    el("div", { className: "meta", textContent: "Rs " + order.total + " · " + order.order_id }),
+    ["PLACED", "ACCEPTED"].includes(order.status) ? button("Cancel order", async () => {
+      const r = await api("POST", "/api/orders/" + order.order_id + "/cancel");
+      if (!r.ok) alert(await problem(r));
+      loadOrders();
+    }, "small ghost") : null)));
+  if (list.some(o => !["DELIVERED", "CANCELLED"].includes(o.status))) tracking = setTimeout(loadOrders, 10000);
+}
+
+/* ---------- chat ---------- */
+function add(node) {
+  $("log").append(node);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+const say = (text, cls = "msg") => add(el("div", { className: cls, textContent: text }));
+
+async function sendMessage(message) {
+  if ($("send").disabled) return;
+  say(message, "msg me");
   $("send").disabled = true;
+  const steps = el("details", {}, el("summary", { textContent: "Genie is working..." }));
+  add(steps);
+  let count = 0;
   try {
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ message })
-    });
+    const response = await api("POST", "/api/chat", { message });
     if (response.status === 401) return forget();
     if (!response.ok) throw new Error();
     const reader = response.body.getReader();
@@ -212,19 +455,71 @@ $("form").onsubmit = async event => {
       buffer = lines.pop();
       for (const line of lines) {
         const e = JSON.parse(line);
-        if (e.type === "tool") add(`> ${e.name} ${JSON.stringify(e.args)}`, "tool");
-        if (e.type === "result" && e.error) add(`  refused: ${e.error}`, "tool");
-        if (e.type === "reply") add(e.text, "msg");
+        if (e.type === "tool") {
+          steps.firstChild.textContent = "Tool calls (" + ++count + "): " + e.name;
+          steps.append(el("div", { textContent: "> " + e.name + " " + JSON.stringify(e.args) }));
+          if (e.name === "place_order") steps.dataset.ordered = "yes";
+        }
+        if (e.type === "result" && e.error) steps.append(el("div", { textContent: "  refused: " + e.error }));
+        if (e.type === "options") add(el("div", { className: "cards" }, ...e.dishes.map(dishCard)));
+        if (e.type === "reply") {
+          say(e.text);
+          if (e.text.includes("Reply yes")) add(el("div", {}, button("Yes, place it", () => sendMessage("yes"))));
+          if (e.text.startsWith("Order placed")) loadOrders();
+        }
       }
       refreshCart();
     }
   } catch (e) {
-    add("Could not reach Genie. Please try again.", "msg");
+    say("Could not reach Genie. Please try again.");
   } finally {
+    if (!count) steps.remove();
     $("send").disabled = false;
-    refreshCart();
+    if (token) refreshCart();
   }
+}
+$("form").onsubmit = event => {
+  event.preventDefault();
+  const message = $("text").value.trim();
+  if (!message || $("send").disabled) return;
+  $("text").value = "";
+  sendMessage(message);
 };
+
+/* ---------- browse ---------- */
+function tab(name) {
+  $("chat").hidden = name !== "chat";
+  $("browse").hidden = name !== "browse";
+  $("tabChat").className = name === "chat" ? "small" : "small ghost";
+  $("tabBrowse").className = name === "browse" ? "small" : "small ghost";
+  if (name === "browse" && !$("results").childElementCount) search();
+}
+$("tabChat").onclick = () => tab("chat");
+$("tabBrowse").onclick = () => tab("browse");
+
+async function search() {
+  const word = $("query").value.trim();
+  const response = await api("GET", "/api/restaurants" + (word ? "?dish=" + encodeURIComponent(word) : ""));
+  if (!response.ok) return;
+  const found = await response.json();
+  if (!found.length) return $("results").replaceChildren(el("p", { textContent: "Nothing safe for your profile matches that." }));
+  $("results").replaceChildren(...found.map(r => el("div", { className: "card" },
+    el("div", { className: "row" }, el("b", { textContent: r.name }), el("strong", { textContent: "★ " + r.rating })),
+    el("span", { className: "meta", textContent: r.cuisine + " · about " + r.eta_minutes + " min · " + r.matching_dishes + " dishes for you" }),
+    r.dishes.length ? el("div", { className: "cards" }, ...r.dishes.map(d => dishCard({ ...d, veg_type: "" }))) : null,
+    button("See menu", () => openMenu(r), "small ghost"))));
+}
+$("search").onsubmit = event => { event.preventDefault(); search(); };
+
+async function openMenu(r) {
+  const response = await api("GET", "/api/restaurants/" + r.id + "/menu");
+  if (!response.ok) return alert(await problem(response));
+  const menu = await response.json();
+  $("results").replaceChildren(
+    el("div", { className: "row" }, button("← All restaurants", search, "small ghost"), el("b", { textContent: menu.restaurant.name })),
+    el("div", { className: "cards" }, ...menu.dishes.map(dishCard)));
+  $("results").scrollTop = 0;
+}
 
 show();
 </script>

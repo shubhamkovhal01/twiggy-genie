@@ -22,8 +22,9 @@ class OrderError(Exception):
     pass
 
 
-def fingerprint(cart):
-    seen = [cart["restaurant_id"]] + [[i["dish_id"], i["quantity"], i["price"]] for i in cart["items"]]
+def fingerprint(cart, address):
+    """What the user saw on the bill: restaurant, items, prices and address."""
+    seen = [address, cart["restaurant_id"]] + [[i["dish_id"], i["quantity"], i["price"]] for i in cart["items"]]
     return hashlib.sha256(json.dumps(seen).encode()).hexdigest()
 
 
@@ -49,7 +50,7 @@ def delivery_address(user):
 def preview_order(session, user):
     cart = checked_cart(session, user)
     confirmation = Confirmation(id=secrets.token_urlsafe(16), user_id=user.id,
-                                cart_hash=fingerprint(cart),
+                                cart_hash=fingerprint(cart, delivery_address(user)),
                                 expires_at=time.time() + CONFIRMATION_SECONDS)
     session.add(confirmation)
     session.commit()
@@ -66,8 +67,8 @@ def place_order(session, user, confirmation_id, confirm_large_order=False):
     if time.time() > confirmation.expires_at:
         raise OrderError("confirmation expired, preview the order again")
     cart = checked_cart(session, user)
-    if fingerprint(cart) != confirmation.cart_hash:
-        raise OrderError("the cart changed after the preview, preview it again")
+    if fingerprint(cart, delivery_address(user)) != confirmation.cart_hash:
+        raise OrderError("the cart or address changed after the preview, preview it again")
     if cart["needs_extra_confirmation"] and not confirm_large_order:
         raise OrderError("total is above Rs 2000: ask the user again, then set confirm_large_order")
 
@@ -111,6 +112,12 @@ def find_order(session, user, order_id):
 
 def track_order(session, user, order_id):
     return describe(find_order(session, user, order_id))
+
+
+def list_orders(session, user):
+    """This user's last 10 orders, newest first."""
+    query = select(Order).where(Order.user_id == user.id).order_by(Order.created_at.desc()).limit(10)
+    return [describe(order) for order in session.scalars(query)]
 
 
 def cancel_order(session, user, order_id):

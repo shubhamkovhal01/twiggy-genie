@@ -53,3 +53,17 @@ def test_saving_the_profile_empties_the_cart(client):
     client.post("/api/cart/items", json={"dish_id": "D2"}, headers=headers)
     client.put("/api/profile", json={**PROFILE, "allergens": []}, headers=headers)
     assert client.get("/api/cart", headers=headers).json()["items"] == []
+
+def test_a_new_address_keeps_the_cart_and_history_lists_orders(client):
+    headers = bearer(sign_up(client, "history@example.com"))
+    client.post("/api/cart/items", json={"dish_id": "D2"}, headers=headers)
+    old_bill = client.post("/api/orders/preview", headers=headers).json()
+    saved = client.get("/api/profile", headers=headers).json()
+    client.put("/api/profile", json={**saved, "address": "12 New Road"}, headers=headers)
+    assert client.get("/api/cart", headers=headers).json()["items"]
+    old = client.post("/api/orders", json={"confirmation_id": old_bill["confirmation_id"]}, headers=headers)
+    assert old.status_code != 200  # that bill showed the old address
+    bill = client.post("/api/orders/preview", headers=headers).json()
+    client.post("/api/orders", json={"confirmation_id": bill["confirmation_id"]}, headers=headers)
+    history = client.get("/api/orders", headers=headers).json()
+    assert [order["address"] for order in history] == ["12 New Road"]

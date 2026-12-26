@@ -86,3 +86,11 @@ def test_model_cannot_undo_the_quantity_it_just_set(client, model):
     events = say(client, headers, "make it four")
     assert any("already set" in (e.get("error") or "") for e in events)
     assert client.get("/api/cart", headers=headers).json()["items"][0]["quantity"] == 4
+
+def test_options_are_shown_without_touching_the_cart(client, model):
+    headers = new_user(client)  # allergic to dairy, so the paneer (D1) must not be shown
+    model.append(call("show_dishes", dish_ids=["D1", "D2", "D2", "nope"]))
+    events = say(client, headers, "something tasty")
+    shown = next(e for e in events if e["type"] == "options")["dishes"]
+    assert [d["dish_id"] for d in shown] == ["D2"]
+    assert client.get("/api/cart", headers=headers).json()["items"] == []

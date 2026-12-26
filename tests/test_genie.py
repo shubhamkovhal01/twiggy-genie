@@ -26,7 +26,8 @@ def call(name, **args):
 
 
 def new_user(client):
-    profile = {"diet": "veg", "allergens": ["dairy"], "city": "Pune", "budget": 500}
+    profile = {"diet": "veg", "allergens": ["dairy"], "city": "Pune", "budget": 500,
+               "address": "1 Test Street"}
     return {"Authorization": "Bearer " + client.post("/api/eval/token", json=profile).json()["token"]}
 
 
@@ -93,4 +94,51 @@ def test_options_are_shown_without_touching_the_cart(client, model):
     events = say(client, headers, "something tasty")
     shown = next(e for e in events if e["type"] == "options")["dishes"]
     assert [d["dish_id"] for d in shown] == ["D2"]
+    assert client.get("/api/cart", headers=headers).json()["items"] == []
+
+
+def test_allergy_refusal_names_the_allergen(client, model):
+    headers = new_user(client)  # allergic to dairy
+    model.append(call("search_restaurants", dish="paneer"))
+    events = say(client, headers, "can I have paneer?")
+    assert "Paneer contains dairy" in events[-1]["text"]
+    assert [d["dish_id"] for d in events[-2]["dishes"]] == ["D2"]
+
+
+def test_bill_waits_for_an_address(client, model):
+    profile = {"diet": "veg", "city": "Pune"}
+    headers = {"Authorization": "Bearer " + client.post("/api/eval/token", json=profile).json()["token"]}
+    model += [call("add_to_cart", dish_id="D2"), call("preview_order")]
+    events = say(client, headers, "order rice")
+    assert any(e["type"] == "need_address" for e in events)
+    assert say_yes_places_nothing(client, headers, model)
+
+
+def say_yes_places_nothing(client, headers, model):
+    model.append([{"text": "Nothing to confirm"}])
+    say(client, headers, "yes")
+    return client.get("/api/orders", headers=headers).json() == []
+
+
+def test_rate_limit_keeps_what_the_tools_did(client, model, monkeypatch):
+    headers = new_user(client)
+    steps = [call("add_to_cart", dish_id="D2", quantity=2)]
+
+    async def limited(contents, declarations):
+        if not steps:
+            raise RuntimeError("The AI is at its free limit.")
+        return {"role": "model", "parts": steps.pop()}
+
+    monkeypatch.setattr(genie, "ask_model", limited)
+    events = say(client, headers, "two rice")
+    assert "kept" in events[-1]["text"] and any(e["type"] == "retry" for e in events)
+    assert client.get("/api/cart", headers=headers).json()["items"][0]["quantity"] == 2
+
+
+def test_no_dessert_means_nothing_else_is_swapped_in(client, model):
+    headers = new_user(client)  # the test restaurant sells no dessert
+    model.append([{"text": "No desserts here."}])
+    say(client, headers, "a dessert under 150")
+    events = say(client, headers, "you choose, anything that fits")  # the model is not asked
+    assert "added nothing" in events[-1]["text"]
     assert client.get("/api/cart", headers=headers).json()["items"] == []

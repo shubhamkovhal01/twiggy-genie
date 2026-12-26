@@ -381,15 +381,17 @@ async function checkout() {
   const response = await api("POST", "/api/orders/preview");
   if (!response.ok) return alert(await problem(response));
   const p = await response.json();
-  const address = el("input", { value: saved.address || "", maxLength: 200, autocomplete: "street-address", placeholder: "City centre, " + saved.city, style: "width:100%" });
+  const address = el("input", { value: saved.address || "", maxLength: 200, autocomplete: "street-address", placeholder: "House, street, area", style: "width:100%" });
   $("cart").replaceChildren(
     ...p.items.map(i => el("div", { className: "row" }, el("span", { textContent: i.quantity + " x " + i.name }), el("span", { textContent: "Rs " + i.line_total }))),
     el("div", { className: "row" }, el("strong", { textContent: "To pay" }), el("strong", { textContent: "Rs " + p.total })),
-    el("label", { className: "meta" }, "Delivery address", address),
+    el("label", { className: "meta" }, "Delivery address (required)", address),
+    el("p", { className: "meta", textContent: p.note }),
     el("div", { className: "row", style: "margin-top:10px" }, button("Back", refreshCart, "ghost"), button("Place order", () => place(p, saved, address.value.trim()), "")));
 }
 
 async function place(p, saved, address) {
+  if (!address) return alert("Please enter a delivery address.");
   if (p.needs_extra_confirmation && !confirm("This order is Rs " + p.total + ", above Rs 2000. Are you sure?")) return;
   if (address !== (saved.address || "")) {
     const update = await api("PUT", "/api/profile", { ...saved, address });
@@ -405,8 +407,6 @@ async function place(p, saved, address) {
 }
 
 /* ---------- order history and tracking ---------- */
-const STEPS = { PLACED: "Order placed", ACCEPTED: "Restaurant accepted", PREPARING: "Being prepared", OUT_FOR_DELIVERY: "Out for delivery", DELIVERED: "Delivered", CANCELLED: "Cancelled" };
-
 async function loadOrders() {
   clearTimeout(tracking);
   const response = await api("GET", "/api/orders");
@@ -415,9 +415,9 @@ async function loadOrders() {
   clearTimeout(tracking);  // a second call may have run while we waited
   $("tracker").hidden = !list.length;
   $("tracker").replaceChildren(el("h3", { textContent: "Your orders" }), ...list.map(order => el("div", { className: "order" },
-    el("div", { className: "status", textContent: STEPS[order.status] || order.status }),
+    el("div", { className: "status", textContent: order.status_label + (order.eta_minutes ? " · about " + order.eta_minutes + " min" : "") }),
     el("div", { textContent: order.items.map(i => i.quantity + " x " + i.name).join(", ") }),
-    el("div", { className: "meta", textContent: "Rs " + order.total + " · " + order.order_id }),
+    el("div", { className: "meta", textContent: "Rs " + order.total + " · demo order" }),
     ["PLACED", "ACCEPTED"].includes(order.status) ? button("Cancel order", async () => {
       const r = await api("POST", "/api/orders/" + order.order_id + "/cancel");
       if (!r.ok) alert(await problem(r));
@@ -432,6 +432,28 @@ function add(node) {
   $("log").scrollTop = $("log").scrollHeight;
 }
 const say = (text, cls = "msg") => add(el("div", { className: cls, textContent: text }));
+
+// tool name and what it looked for, without internal ids
+function readable(e) {
+  const args = Object.entries(e.args).filter(([key]) => !/_ids?$/.test(key))
+    .map(([key, value]) => key.replace("_", " ") + ": " + value);
+  return [e.name, ...args].join(" · ");
+}
+
+function addressForm() {
+  const input = el("input", { maxLength: 200, autocomplete: "street-address", placeholder: "House, street, area" });
+  const form = el("form", { className: "row" }, input, el("button", { className: "small", textContent: "Save and continue" }));
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (!input.value.trim() || $("send").disabled) return;
+    const saved = await (await api("GET", "/api/profile")).json();
+    const response = await api("PUT", "/api/profile", { ...saved, address: input.value.trim() });
+    if (!response.ok) return alert(await problem(response));
+    form.remove();
+    sendMessage("order it");
+  };
+  return form;
+}
 
 async function sendMessage(message) {
   if ($("send").disabled) return;
@@ -457,10 +479,11 @@ async function sendMessage(message) {
         const e = JSON.parse(line);
         if (e.type === "tool") {
           steps.firstChild.textContent = "Tool calls (" + ++count + "): " + e.name;
-          steps.append(el("div", { textContent: "> " + e.name + " " + JSON.stringify(e.args) }));
-          if (e.name === "place_order") steps.dataset.ordered = "yes";
+          steps.append(el("div", { textContent: "> " + readable(e) }));
         }
         if (e.type === "result" && e.error) steps.append(el("div", { textContent: "  refused: " + e.error }));
+        if (e.type === "need_address") add(addressForm());
+        if (e.type === "retry") add(el("div", {}, button("Try again", () => sendMessage(message), "small ghost")));
         if (e.type === "options") add(el("div", { className: "cards" }, ...e.dishes.map(dishCard)));
         if (e.type === "reply") {
           say(e.text);

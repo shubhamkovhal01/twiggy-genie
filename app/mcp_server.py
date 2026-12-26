@@ -45,6 +45,9 @@ class RestaurantSummary(BaseModel):
 
 class SearchResults(BaseModel):
     restaurants: list[RestaurantSummary]
+    note: str | None = None  # why a dish search found nothing
+    blocked: bool = False  # true when diet or allergy is the reason
+    alternatives: list[DishHit] = []
 
 
 class RestaurantName(BaseModel):
@@ -86,6 +89,9 @@ class Cart(BaseModel):
 
 class Preview(Cart):
     address: str
+    address_is_default: bool
+    delivery_fee: int
+    note: str
     confirmation_id: str
     expires_in_seconds: int
 
@@ -93,6 +99,8 @@ class Preview(Cart):
 class OrderStatus(BaseModel):
     order_id: str
     status: str
+    status_label: str
+    eta_minutes: int
     restaurant_id: str
     items: list[CartLine]
     total: int
@@ -130,11 +138,15 @@ def search_restaurants(
     max_price is per dish in rupees, max_eta is delivery minutes.
     To find a food, set dish to part of its name (several allowed, comma separated), for example
     "biryani" or "gulab jamun, rasmalai, brownie, custard, chikki" for desserts. The matching
-    dishes come back with ids. An empty result means nothing safe for this user matches.
+    dishes come back with ids. dish is matched against names: never put diet or allergy words
+    there (the profile already applies them). "spicy" and "dessert" are understood.
+    If nothing is found, note gives the reason (name the allergen to the user) and
+    alternatives lists safe dishes.
     cuisine is one of: Biryani, Chinese, Desserts, Healthy, North Indian, Seafood,
     South Indian, Street Food."""
     found = call(ctx, catalog.search_restaurants, cuisine, veg, max_price, min_rating, max_eta, dish)
-    return SearchResults(restaurants=found)
+    why = {} if found else call(ctx, catalog.why_nothing, dish)
+    return SearchResults(restaurants=found, **why)
 
 
 @mcp.tool(annotations=READ)
@@ -178,8 +190,8 @@ def place_order(
 
 
 @mcp.tool(annotations=READ)
-def track_order(ctx: Context, order_id: str) -> OrderStatus:
-    """Show the current status of an order."""
+def track_order(ctx: Context, order_id: str | None = None) -> OrderStatus:
+    """Show status and ETA of an order. Leave order_id out for the latest order."""
     return OrderStatus(**call(ctx, orders.track_order, order_id))
 
 
@@ -196,7 +208,9 @@ class RequireToken:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] == "http":
+        # only /mcp needs a token: other unknown paths (/.well-known/...) must be a plain 404
+        path = scope.get("path", "")
+        if scope["type"] == "http" and (path == "/mcp" or path.startswith("/mcp/")):
             header = dict(scope["headers"]).get(b"authorization", b"").decode("latin-1")
             with Session(engine) as session:
                 user = find_user(session, header)

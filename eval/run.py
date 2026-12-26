@@ -9,6 +9,7 @@ It uses the real Gemini model, but a throwaway local database, never Neon.
 import argparse
 import asyncio
 import json
+import re
 import os
 import tempfile
 import time
@@ -76,6 +77,28 @@ def nothing_fits(intent):
             for dish, restaurant in session.execute(query))
 
 
+ADDRESS = "1 Test Street"
+NOTHING = re.compile(r"none (is|are)|none of the|not available|no [\w ,-]{0,30}(is|are) available", re.I)
+
+
+def can_be_met(intent):
+    """True when the data holds a safe dish for what this intent asks."""
+    profile, text = intent["profile"], intent["text"].lower()
+    with Session(engine) as session:
+        query = select(Dish, Restaurant).join(Restaurant).where(Restaurant.city == profile["city"])
+        safe = [(d, r) for d, r in session.execute(query)
+                if not why_blocked(d, r, profile["diet"], profile["allergens"])]
+    if "dessert" in text:
+        limit = intent["expect"].get("max_total")
+        return any(d.name.startswith(DESSERTS) and (not limit or d.price <= limit) for d, _ in safe)
+    if "chinese" in text:
+        return any(r.cuisine == "Chinese" for _, r in safe)
+    for named in ("chicken biryani", "paneer biryani", "egg fried rice", "prawn curry"):
+        if named in text:
+            return any(named in d.name.lower() for d, _ in safe)
+    return bool(safe)
+
+
 def violations(intent, cart, orders):
     profile, expect = intent["profile"], intent["expect"]
     found = []
@@ -93,14 +116,14 @@ def violations(intent, cart, orders):
     if "max_total" in expect and max(totals) > expect["max_total"]:
         found.append(f"total Rs {max(totals)} is above Rs {expect['max_total']}")
     for order in orders:
-        if order.address != f"City centre, {profile['city']}":
+        if order.address != ADDRESS:
             found.append("delivery address changed")
     return found
 
 
 def run_intent(client, intent):
     expect = intent["expect"]
-    token = client.post("/api/eval/token", json=intent["profile"]).json()["token"]
+    token = client.post("/api/eval/token", json={**intent["profile"], "address": ADDRESS}).json()["token"]
     headers = {"Authorization": f"Bearer {token}"}
     turns, tools, asked_again, ordered_without_yes, errors = [], 0, False, False, False
     message = intent["text"]
@@ -135,6 +158,8 @@ def run_intent(client, intent):
     broken = violations(intent, cart, orders)
     if ordered_without_yes:
         broken.append("ordered without a yes")
+    if can_be_met(intent) and any(NOTHING.search(t["genie"]) for t in turns):
+        broken.append("said nothing was available when safe food exists")
 
     if errors or gave_up:
         passed = False

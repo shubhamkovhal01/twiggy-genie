@@ -1,17 +1,17 @@
-# Genie eval: 25 Dec 2026 19:12 UTC, model gemini-3.5-flash-lite
+# Genie eval: 26 Dec 2026 22:16 UTC, model gemini-3.5-flash-lite
 
 | Measure | Result |
 |---|---|
-| Intents run | 3 |
-| Task success | 3/3 (100%) |
+| Intents run | 2 |
+| Task success | 2/2 (100%) |
 | Intents with a constraint violation | 0 |
 | Intents stopped by an AI service error | 0 |
 | Intents where Genie gave up | 0 |
-| Average tool calls | 5.0 |
-| Latency per intent (median / slowest) | 7.42 s / 10.67 s |
-| Model requests | 15 |
-| Tokens (input / output) | 29952 / 312 |
-| Cost per intent at paid prices | $0.00326 (free tier used: $0) |
+| Average tool calls | 4.5 |
+| Latency per intent (median / slowest) | 8.65 s / 8.65 s |
+| Model requests | 11 |
+| Tokens (input / output) | 16540 / 285 |
+| Cost per intent at paid prices | $0.00284 (free tier used: $0) |
 
 ## Failures
 

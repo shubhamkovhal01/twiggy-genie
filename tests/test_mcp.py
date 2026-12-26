@@ -29,7 +29,9 @@ def test_all_eight_tools_have_schemas(client):
 
 def test_guardrails_apply_through_mcp(client):
     token = new_token(client)
-    assert tool(client, token, "add_to_cart", dish_id="D1")["isError"]  # dairy
+    refused = tool(client, token, "add_to_cart", dish_id="D1")  # straight to the cart, no search
+    assert refused["isError"] and "dairy" in refused["content"][0]["text"]
+    assert tool(client, token, "view_cart")["structuredContent"]["items"] == []
     assert tool(client, token, "add_to_cart", dish_id="D2", quantity=True)["isError"]
     assert tool(client, token, "place_order", confirmation_id="made-up")["isError"]
 
@@ -40,3 +42,17 @@ def test_full_order_through_mcp(client):
     preview = tool(client, token, "preview_order")["structuredContent"]
     order = tool(client, token, "place_order", confirmation_id=preview["confirmation_id"])
     assert order["structuredContent"]["status"] == "PLACED"
+
+def test_unknown_paths_are_not_found_rather_than_unauthorised(client):
+    for path in ("/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server", "/nope"):
+        assert client.get(path).status_code == 404
+
+
+def test_track_latest_order_without_an_id(client):
+    token = new_token(client)
+    tool(client, token, "add_to_cart", dish_id="D2")
+    bill = tool(client, token, "preview_order")["structuredContent"]
+    assert bill["delivery_fee"] == 0 and bill["address_is_default"]
+    tool(client, token, "place_order", confirmation_id=bill["confirmation_id"])
+    latest = tool(client, token, "track_order")["structuredContent"]
+    assert latest["status_label"] == "Order placed" and latest["eta_minutes"] == 5

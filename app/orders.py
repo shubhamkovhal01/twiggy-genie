@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import secrets
 import time
 
@@ -16,6 +17,9 @@ CONFIRMATION_SECONDS = 600  # a preview is valid for 10 minutes
 # Simulator: the status depends on how many seconds ago the order was placed
 STAGES = [(0, "PLACED"), (30, "ACCEPTED"), (60, "PREPARING"),
           (180, "OUT_FOR_DELIVERY"), (300, "DELIVERED")]
+LABELS = {"PLACED": "Order placed", "ACCEPTED": "Restaurant accepted", "PREPARING": "Being prepared",
+          "OUT_FOR_DELIVERY": "Out for delivery", "DELIVERED": "Delivered", "CANCELLED": "Cancelled"}
+DEMO_NOTE = "Demo order: no real food or payment. No delivery fee or taxes."
 
 
 class OrderError(Exception):
@@ -54,7 +58,8 @@ def preview_order(session, user):
                                 expires_at=time.time() + CONFIRMATION_SECONDS)
     session.add(confirmation)
     session.commit()
-    return {**cart, "address": delivery_address(user), "confirmation_id": confirmation.id,
+    return {**cart, "address": delivery_address(user), "address_is_default": not user.address,
+            "delivery_fee": 0, "note": DEMO_NOTE, "confirmation_id": confirmation.id,
             "expires_in_seconds": CONFIRMATION_SECONDS}
 
 
@@ -98,7 +103,11 @@ def status_of(order):
 
 
 def describe(order):
-    return {"order_id": order.id, "status": status_of(order), "restaurant_id": order.restaurant_id,
+    status = status_of(order)
+    left = STAGES[-1][0] - (time.time() - order.created_at)  # seconds until DELIVERED
+    eta = 0 if status in ("DELIVERED", "CANCELLED") else max(1, math.ceil(left / 60))
+    return {"order_id": order.id, "status": status, "status_label": LABELS[status], "eta_minutes": eta,
+            "restaurant_id": order.restaurant_id,
             "items": order.items, "total": order.total, "address": order.address}
 
 
@@ -110,8 +119,14 @@ def find_order(session, user, order_id):
     return order
 
 
-def track_order(session, user, order_id):
-    return describe(find_order(session, user, order_id))
+def track_order(session, user, order_id=None):
+    """Without an id, the user's latest order."""
+    if order_id:
+        return describe(find_order(session, user, order_id))
+    latest = list_orders(session, user)
+    if not latest:
+        raise OrderError("you have no orders yet")
+    return latest[0]
 
 
 def list_orders(session, user):

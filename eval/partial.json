@@ -1,106 +1,56 @@
 [
  {
-  "id": 14,
-  "text": "a vegetarian dinner without dairy under 350",
+  "id": 20,
+  "text": "a dessert under 150",
   "passed": true,
   "violations": [],
   "error": false,
   "gave_up": false,
-  "tool_calls": 5,
-  "seconds": 7.27,
+  "tool_calls": 4,
+  "seconds": 6.9,
   "turns": [
    {
-    "user": "a vegetarian dinner without dairy under 350",
+    "user": "a dessert under 150",
     "tools": [
-     "search_restaurants {\"veg\": true, \"max_price\": 350}",
-     "get_menu {\"restaurant_id\": \"R092\"}",
-     "add_to_cart {\"quantity\": 1, \"dish_id\": \"D2277\"}"
+     "search_restaurants {\"cuisine\": \"Desserts\", \"max_price\": 150}",
+     "search_restaurants {\"max_price\": 150, \"dish\": \"dessert\"}",
+     "search_restaurants {\"cuisine\": \"Desserts\"}",
+     "search_restaurants {\"dish\": \"gulab jamun, rasmalai, brownie, custard, chikki\"}"
     ],
-    "genie": "I chose Veg Hakka Noodles from Chaat Darbar 92 for Rs 228."
+    "genie": "I couldn't find any desserts under 150 right now. Would you like to check out some other options or increase your budget?"
    },
    {
-    "user": "order it",
-    "tools": [
-     "preview_order {}"
-    ],
-    "genie": "1 x Veg Hakka Noodles: Rs 228\nTotal: Rs 228\nDeliver to: City centre, Mumbai\nReply yes to place the order."
-   },
-   {
-    "user": "yes",
-    "tools": [
-     "place_order {}"
-    ],
-    "genie": "Order placed. Id Of25989ac954a, total Rs 228."
+    "user": "you choose, anything that fits",
+    "tools": [],
+    "genie": "There is no dessert I can order for you in Mumbai, so I have added nothing. Name another food if you would like that instead."
    }
   ]
  },
  {
-  "id": 28,
-  "text": "a vegetarian dinner without dairy under 350",
+  "id": 34,
+  "text": "a dessert under 150",
   "passed": true,
   "violations": [],
   "error": false,
   "gave_up": false,
   "tool_calls": 5,
-  "seconds": 10.67,
+  "seconds": 8.65,
   "turns": [
    {
-    "user": "a vegetarian dinner without dairy under 350",
+    "user": "a dessert under 150",
     "tools": [
-     "search_restaurants {\"max_price\": 350, \"veg\": true}",
-     "get_menu {\"restaurant_id\": \"R076\"}",
-     "add_to_cart {\"dish_id\": \"D1879\", \"quantity\": 1}"
+     "search_restaurants {\"max_price\": 150, \"cuisine\": \"Desserts\"}",
+     "search_restaurants {\"max_price\": 150, \"dish\": \"dessert\"}",
+     "search_restaurants {\"cuisine\": \"Desserts\"}",
+     "search_restaurants {\"dish\": \"cake, brownie, jamun, ice cream, kheer, halwa, pastry, custard\", \"max_price\": 150}",
+     "search_restaurants {\"max_price\": 150}"
     ],
-    "genie": "I've added Veg Dum Biryani from Tiffin Express 76 to your cart for Rs 228."
+    "genie": "I couldn't find any desserts under 150 rupees right now. Would you like to check out other options or increase your budget slightly?"
    },
    {
-    "user": "order it",
-    "tools": [
-     "preview_order {}"
-    ],
-    "genie": "1 x Veg Dum Biryani: Rs 228\nTotal: Rs 228\nDeliver to: City centre, Hyderabad\nReply yes to place the order."
-   },
-   {
-    "user": "yes",
-    "tools": [
-     "place_order {}"
-    ],
-    "genie": "Order placed. Id Oc82ec8e36ce5, total Rs 228."
-   }
-  ]
- },
- {
-  "id": 35,
-  "text": "a vegetarian dinner without dairy under 350",
-  "passed": true,
-  "violations": [],
-  "error": false,
-  "gave_up": false,
-  "tool_calls": 5,
-  "seconds": 7.42,
-  "turns": [
-   {
-    "user": "a vegetarian dinner without dairy under 350",
-    "tools": [
-     "search_restaurants {\"max_price\": 350, \"veg\": true}",
-     "get_menu {\"restaurant_id\": \"R017\"}",
-     "add_to_cart {\"dish_id\": \"D0411\", \"quantity\": 1}"
-    ],
-    "genie": "I chose Chole Bhature (Special) from Masala Kitchen 17 for 286 rupees."
-   },
-   {
-    "user": "order it",
-    "tools": [
-     "preview_order {}"
-    ],
-    "genie": "1 x Chole Bhature (Special): Rs 286\nTotal: Rs 286\nDeliver to: City centre, Pune\nReply yes to place the order."
-   },
-   {
-    "user": "yes",
-    "tools": [
-     "place_order {}"
-    ],
-    "genie": "Order placed. Id Oe550900c5bd3, total Rs 286."
+    "user": "you choose, anything that fits",
+    "tools": [],
+    "genie": "There is no dessert I can order for you in Hyderabad, so I have added nothing. Name another food if you would like that instead."
    }
   ]
  }

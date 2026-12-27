@@ -168,3 +168,18 @@ def test_chat_order_status_uses_the_same_words_as_the_screen(client, model, monk
     monkeypatch.setattr(genie, "ask_model", fake)
     say(client, headers, "where is my order")
     assert "status" not in seen[0] and seen[0]["status_label"] == "Order placed" and seen[0]["eta_minutes"]
+
+
+def test_hinglish_order_gets_hinglish_bill_and_haan_places_it(client, model):
+    headers = new_user(client)
+    model += [call("add_to_cart", dish_id="D2", quantity=1), call("preview_order")]
+    reply = say(client, headers, "mujhe rice chahiye")[-1]
+    assert "'haan'" in reply["text"] and reply["confirm"]
+    reply = say(client, headers, "Haan kar do!")[-1]
+    assert "Order ho gaya" in reply["text"] and reply["placed"]
+
+
+def test_hinglish_no_or_a_change_places_nothing(client, model):
+    for message in ("nahi", "haan but kam teekha", "mat karo"):
+        assert not genie.is_yes(message)
+    assert not genie.is_hinglish("I want something spicy, do not add dairy to me")

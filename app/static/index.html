@@ -10,7 +10,17 @@
   body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f6f6f8; color: var(--ink); }
   [hidden] { display: none !important; }
   header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-  .logo { font-weight: 800; font-size: 20px; color: var(--brand); }
+  /* Christmas logo: delete this block and the hat to go back to the plain name */
+  .logo { position: relative; display: inline-block; padding-top: 6px; font-weight: 800; font-size: 22px;
+    background: linear-gradient(100deg, #c1121f, #e8590c 35%, #1a7f46 65%, #c1121f);
+    background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 6s linear infinite; }
+  .xmas { position: relative; display: inline-block; }
+  .hat { position: absolute; left: -9px; top: -4px; width: 22px; height: 18px; transform: rotate(-18deg); }
+  .spark { color: #d99200; font-size: 13px; margin-left: 3px; display: inline-block; animation: twinkle 1.6s ease-in-out infinite; }
+  @keyframes shine { to { background-position: -250% 0; } }
+  @keyframes twinkle { 50% { opacity: .25; transform: scale(.7); } }
+  @media (prefers-reduced-motion: reduce) { .logo, .spark { animation: none; } }
   #who { font-size: 13px; color: var(--muted); margin-left: 10px; }
   button { font: inherit; font-weight: 600; padding: 9px 16px; border: 1px solid var(--brand); border-radius: 10px; background: var(--brand); color: #fff; cursor: pointer; }
   button.ghost { background: #fff; color: var(--brand); }
@@ -65,7 +75,7 @@
 </head>
 <body>
 <header>
-  <div><span class="logo">Twiggy Genie</span><span id="who"></span></div>
+  <div><span class="xmas"><span class="logo">Twiggy Genie</span><svg class="hat" viewBox="0 0 24 20" aria-hidden="true"><path d="M3 15C5 6 11 1 17 4l4 5c-3-1-4 0-4 2l1 4z" fill="#c1121f"/><rect x="1" y="14" width="19" height="5" rx="2.5" fill="#fff" stroke="#d5d5dc"/><circle cx="21" cy="10" r="3" fill="#fff" stroke="#d5d5dc"/></svg></span><span class="spark" aria-hidden="true">✦</span><span id="who"></span></div>
   <span id="menu" hidden>
     <button class="ghost small" id="connectButton" aria-expanded="false">Connect AI app</button>
     <button class="ghost small" id="edit">Edit profile</button>
@@ -114,6 +124,7 @@
       <div class="chips" id="chips"></div>
       <form id="form">
         <input id="text" placeholder="What are you craving?" autocomplete="off" required maxlength="500">
+        <button type="button" class="ghost" id="mic" title="Speak your order" aria-label="Speak your order" hidden>🎤</button>
         <button id="send">Send</button>
       </form>
     </div>
@@ -208,6 +219,7 @@ function fill(p) {
 }
 
 function forget() {
+  window.speechSynthesis?.cancel();
   token = null; mode = "login";
   store.set("genie-token");
   parked = {}; keepParked();
@@ -521,7 +533,40 @@ function addressForm() {
   return form;
 }
 
-async function sendMessage(message) {
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const words = new SpeechSynthesisUtterance(text.replace(/Order ID: \S+/, "").replace(/Rs /g, "rupees "));
+  words.lang = "en-IN";
+  speechSynthesis.speak(words);
+}
+
+// speech in: the browser turns speech into text, which is sent like a typed message
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Recognition) {
+  const listener = new Recognition();
+  listener.lang = "en-IN";  // writes Hinglish in English letters
+  let listening = false;
+  const idle = () => { listening = false; $("mic").textContent = "🎤"; };
+  listener.onresult = event => sendMessage(event.results[0][0].transcript.slice(0, 500), true);
+  listener.onend = idle;
+  listener.onerror = event => {
+    idle();
+    say(event.error === "not-allowed" ? "Please allow the microphone to speak your order."
+      : "I did not catch that. Tap the mic and try again, or type.");
+  };
+  $("mic").hidden = false;
+  $("mic").onclick = () => {
+    if (listening) return listener.stop();
+    if ($("send").disabled) return;
+    window.speechSynthesis?.cancel();
+    listening = true;
+    $("mic").textContent = "⏹";
+    listener.start();
+  };
+}
+
+async function sendMessage(message, spoken = false) {
   if ($("send").disabled) return;
   say(message, "msg me");
   $("send").disabled = true;
@@ -549,12 +594,13 @@ async function sendMessage(message) {
         }
         if (e.type === "result" && e.error) steps.append(el("div", { textContent: "  refused: " + e.error }));
         if (e.type === "need_address") add(addressForm());
-        if (e.type === "retry") add(el("div", {}, button("Try again", () => sendMessage(message), "small ghost")));
+        if (e.type === "retry") add(el("div", {}, button("Try again", () => sendMessage(message, spoken), "small ghost")));
         if (e.type === "options") add(el("div", { className: "cards" }, ...e.dishes.map(dishCard)));
         if (e.type === "reply") {
           say(e.text);
-          if (e.text.includes("Reply yes")) add(el("div", {}, button("Yes, place it", () => sendMessage("yes"))));
-          if (e.text.startsWith("Order placed")) loadOrders();
+          if (spoken) speak(e.text);  // speech out, only when the question was spoken
+          if (e.confirm) add(el("div", {}, button("Yes, place it", () => sendMessage("yes"))));
+          if (e.placed) loadOrders();
         }
       }
       refreshCart();

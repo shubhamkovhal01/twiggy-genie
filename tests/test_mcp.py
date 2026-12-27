@@ -44,7 +44,7 @@ def test_full_order_through_mcp(client):
     assert order["structuredContent"]["status"] == "PLACED"
 
 def test_unknown_paths_are_not_found_rather_than_unauthorised(client):
-    for path in ("/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server", "/nope"):
+    for path in ("/.well-known/oauth-authorization-server", "/.well-known/unknown", "/nope"):
         assert client.get(path).status_code == 404
 
 
@@ -56,3 +56,10 @@ def test_track_latest_order_without_an_id(client):
     tool(client, token, "place_order", confirmation_id=bill["confirmation_id"])
     latest = tool(client, token, "track_order")["structuredContent"]
     assert latest["status_label"] == "Order placed" and latest["eta_minutes"] == 5
+
+
+def test_discovery_documents(client):
+    resource = client.get("/.well-known/oauth-protected-resource").json()
+    assert resource["resource"].endswith("/mcp") and resource["bearer_methods_supported"] == ["header"]
+    assert client.get("/.well-known/mcp.json").json()["transport"] == "streamable-http"
+    assert client.get("/no-such-page").status_code == 404

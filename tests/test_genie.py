@@ -142,3 +142,29 @@ def test_no_dessert_means_nothing_else_is_swapped_in(client, model):
     events = say(client, headers, "you choose, anything that fits")  # the model is not asked
     assert "added nothing" in events[-1]["text"]
     assert client.get("/api/cart", headers=headers).json()["items"] == []
+
+
+def test_confirmation_has_id_address_eta_and_total(client, model):
+    headers = new_user(client)
+    preview(client, headers, model, 1)
+    text = say(client, headers, "yes")[-1]["text"]
+    for part in ("Order ID: O", "Deliver to: 1 Test Street", "about 5 minutes", "Total: Rs 150"):
+        assert part in text
+
+
+def test_chat_order_status_uses_the_same_words_as_the_screen(client, model, monkeypatch):
+    headers = new_user(client)
+    preview(client, headers, model, 1)
+    say(client, headers, "yes")
+    seen = []
+
+    async def fake(contents, declarations):
+        response = contents[-1]["parts"][0].get("functionResponse")
+        if not response:
+            return {"role": "model", "parts": call("track_order")}
+        seen.append(response["response"])
+        return {"role": "model", "parts": [{"text": "ok"}]}
+
+    monkeypatch.setattr(genie, "ask_model", fake)
+    say(client, headers, "where is my order")
+    assert "status" not in seen[0] and seen[0]["status_label"] == "Order placed" and seen[0]["eta_minutes"]

@@ -55,6 +55,10 @@
   .or { text-align: center; color: var(--muted); font-size: 13px; }
   .order + .order { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
   code { word-break: break-all; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; }
+  .badge { font-size: 11px; font-weight: 600; color: var(--ok); background: #e8f5ee; border-radius: 999px; padding: 2px 8px; }
+  .error { color: #b42318; margin: 4px 0 0; font-size: 13px; }
+  .placed { border-color: var(--ok); white-space: pre-line; }
   :focus-visible { outline: 3px solid #1f1f24; outline-offset: 2px; }
   @media (max-width: 700px) { aside { position: static; } #log { height: 50vh; } }
 </style>
@@ -72,6 +76,7 @@
 <form id="setup" hidden>
   <h2 id="title">Log in</h2>
   <div id="account">
+    <label id="signupNameField">Your name <input id="signupName" maxlength="40" autocomplete="name"></label>
     <label>Email <input id="email" type="email" autocomplete="username" maxlength="100" required></label>
     <label for="password">Password</label>
     <div class="password">
@@ -86,6 +91,7 @@
   </div>
   <div id="prefs">
     <p class="meta" id="hint"></p>
+    <label id="nameField">Your name <input id="name" maxlength="40" autocomplete="name"></label>
     <label>City <select id="city"><option>Pune</option><option>Mumbai</option><option>Delhi</option><option>Bengaluru</option><option>Hyderabad</option><option>Chennai</option></select></label>
     <label>Diet <select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select></label>
     <div id="allergens">Allergies:</div>
@@ -125,7 +131,9 @@
       <p class="meta">Order from Claude Desktop, Cursor or MCP Inspector. Add this address and send your token as a Bearer header. The token stops working when you log out.</p>
       <p><code id="mcpUrl"></code></p>
       <button type="button" class="small" id="copy">Copy my token</button>
+      <p class="meta">For tests, make a fresh user and token: POST <code id="tokenUrl"></code> with <code>{"diet":"veg","allergens":[],"city":"Pune","budget":500}</code></p>
     </div>
+    <div class="box placed" id="placed" hidden></div>
     <div class="box" id="tracker" hidden></div>
     <div class="box"><h3>Your cart</h3><div id="cart">Empty</div></div>
   </aside>
@@ -134,9 +142,10 @@
 <script>
 const $ = id => document.getElementById(id);
 const store = {
-  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+  get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (e) {} }
 };
+try { localStorage.removeItem("genie-token"); localStorage.removeItem("genie-carts"); } catch (e) {}  // old saved logins
 let token = store.get("genie-token");
 let mode = null;  // null = shop; "login", "signup", "onboard" or "edit" = forms
 let tracking = null;
@@ -184,6 +193,8 @@ function show() {
   $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
   $("password").placeholder = mode === "signup" ? "8 or more characters" : "";
   $("addressField").hidden = mode !== "edit";
+  $("signupNameField").hidden = mode !== "signup";
+  $("nameField").hidden = mode !== "edit";
   $("cancel").textContent = mode === "edit" ? "Cancel" : "Skip for now";
   $("hint").textContent = mode === "edit" ? "Changing city, diet or allergies empties the cart."
     : "Allergies? Tick them now so Genie never adds them. If you skip: Pune, veg, no allergies.";
@@ -192,7 +203,7 @@ function show() {
 }
 
 function fill(p) {
-  for (const id of ["diet", "city", "budget", "address"]) $(id).value = p[id] ?? "";
+  for (const id of ["name", "diet", "city", "budget", "address"]) $(id).value = p[id] ?? "";
   for (const box of $("allergens").querySelectorAll("input")) box.checked = p.allergens.includes(box.value);
 }
 
@@ -202,7 +213,9 @@ function forget() {
   parked = {}; keepParked();
   clearTimeout(tracking);
   $("log").replaceChildren(); $("results").replaceChildren(); $("who").textContent = "";
-  $("tracker").hidden = $("connect").hidden = true;
+  $("tracker").hidden = $("connect").hidden = $("placed").hidden = true;
+  cartQuantity = {}; myAllergens = [];
+  for (const id of ["email", "password", "signupName", "name"]) $(id).value = "";
   show();
 }
 
@@ -210,7 +223,8 @@ async function loadProfile() {
   const response = await api("GET", "/api/profile");
   if (response.status === 401) return forget();
   const p = await response.json();
-  $("who").textContent = [p.city, p.diet, p.allergens.length && "no " + p.allergens.join(", ").replace("_", " "), "budget Rs " + p.budget].filter(Boolean).join(" · ");
+  myAllergens = p.allergens.map(a => a.replace("_", " "));
+  $("who").textContent = ["Hi " + (p.name || (p.email ? p.email.split("@")[0] : "Guest")), p.city, p.diet, ...myAllergens.map(a => "no " + a), "₹" + p.budget].join(" · ");
   // only offer the dessert shortcut where there is a dessert to order
   const sweet = await api("GET", "/api/restaurants?dish=gulab,rasmalai,brownie,custard,chikki");
   const chip = [...$("chips").children].find(c => c.textContent === "A dessert");
@@ -219,6 +233,7 @@ async function loadProfile() {
 }
 
 const profile = () => ({
+  name: $("name").value,
   diet: $("diet").value, city: $("city").value, address: $("address").value,
   budget: Number($("budget").value),
   allergens: [...$("allergens").querySelectorAll("input:checked")].map(b => b.value)
@@ -232,8 +247,9 @@ async function start(path, body, next) {
   if (!response.ok) return tell(await problem(response));
   token = (await response.json()).token;
   store.set("genie-token", token);
+  parked = {}; keepParked();
   $("password").value = "";
-  if (next === "onboard") fill(DEFAULTS);
+  if (next === "onboard") fill({ ...DEFAULTS, name: body.name });
   mode = next;
   show();
 }
@@ -244,7 +260,7 @@ $("setup").onsubmit = event => {
   const account = { email: $("email").value.trim(), password: $("password").value };
   if (account.password.length < 8) return tell("The password needs 8 or more characters.");
   if (mode === "login") start("/api/auth/login", account, null);
-  else start("/api/auth/signup", { ...account, ...DEFAULTS }, "onboard");
+  else start("/api/auth/signup", { ...account, ...DEFAULTS, name: $("signupName").value }, "onboard");
 };
 $("guest").onclick = () => start("/api/eval/token", DEFAULTS, "onboard");
 $("switch").onclick = () => { mode = mode === "signup" ? "login" : "signup"; show(); };
@@ -275,6 +291,7 @@ $("connectButton").onclick = () => {
   $("connect").hidden = !$("connect").hidden;
   $("connectButton").setAttribute("aria-expanded", !$("connect").hidden);
   $("mcpUrl").textContent = location.origin + "/mcp";
+  $("tokenUrl").textContent = location.origin + "/api/eval/token";
 };
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(token); $("copy").textContent = "Copied"; }
@@ -283,13 +300,52 @@ $("copy").onclick = async () => {
 };
 
 /* ---------- dishes and cart ---------- */
+let cartQuantity = {}, myAllergens = [];
+let queue = Promise.resolve();  // one cart change at a time, so fast taps are all counted
+const inTurn = job => queue = queue.then(job).catch(() => alert("Could not update the cart. Please try again."));
+
+// the button area of a card: "Add", or "- n +" when the dish is in the cart
+function paint(slot) {
+  const id = slot.dataset.dish, n = cartQuantity[id];
+  if (!n) return slot.replaceChildren(button("Add", () => inTurn(() => addDish(id))));
+  const less = button("−", () => inTurn(() => removeOne(id)), "small ghost");
+  const more = button("+", () => inTurn(() => addDish(id)), "small ghost");
+  less.ariaLabel = "Remove one"; more.ariaLabel = "Add one";
+  slot.replaceChildren(less, el("span", { textContent: n }), more);
+}
+
+async function removeOne(dishId) {
+  const line = (await getCart()).items.find(i => i.dish_id === dishId);
+  if (!line) return refreshCart();
+  const response = await setQuantity(dishId, line.quantity - 1);
+  if (!response.ok) alert(await problem(response));
+}
+
+// this restaurant had a saved cart: bring it back, so it is not listed twice
+async function mergeParked() {
+  const cart = await getCart();
+  const saved = parked[cart.restaurant_name];
+  if (!saved) return;
+  delete parked[cart.restaurant_name];
+  keepParked();
+  for (const item of saved) {
+    const line = cart.items.find(i => i.dish_id === item.dish_id);
+    await setQuantity(item.dish_id, Math.min(20, item.quantity + (line ? line.quantity : 0)));
+  }
+  refreshCart();
+}
+
 function dishCard(d) {
+  const slot = el("span", { className: "step row" });
+  slot.dataset.dish = d.dish_id || d.id;
+  paint(slot);
   const facts = [d.rating && "★ " + d.rating, "🌶".repeat(d.spice_level || 0)].filter(Boolean).join(" · ");
   return el("div", { className: "card" },
     el("b", {}, d.veg_type && el("span", { className: "veg " + d.veg_type.replace("-", "") }), d.name),
     d.restaurant && el("span", { className: "meta", textContent: d.restaurant }),
     el("span", { className: "meta", textContent: facts }),
-    el("div", { className: "row" }, el("strong", { textContent: "Rs " + d.price }), button("Add", () => addDish(d.dish_id || d.id))));
+    myAllergens.length ? el("div", { className: "badges" }, ...myAllergens.map(a => el("span", { className: "badge", textContent: "No " + a }))) : null,
+    el("div", { className: "row" }, el("strong", { textContent: "Rs " + d.price }), slot));
 }
 
 async function setQuantity(dish_id, quantity) {
@@ -335,7 +391,7 @@ async function addDish(dishId) {
   if (why.includes("another restaurant")) {
     await park(cart);
     response = await setQuantity(dishId, 1);
-    if (response.ok) return;
+    if (response.ok) return mergeParked();
     why = await problem(response);
     await switchCart(cart.restaurant_name);  // put the old cart back
   }
@@ -353,11 +409,10 @@ function otherCarts() {
 }
 
 function drawCart(cart) {
+  cartQuantity = Object.fromEntries(cart.items.map(i => [i.dish_id, i.quantity]));
+  document.querySelectorAll("[data-dish]").forEach(paint);
   if (!cart.items.length) return $("cart").replaceChildren(...[el("span", { className: "meta", textContent: "Empty. Ask Genie or browse to add food." }), otherCarts()].filter(Boolean));
-  const change = async (item, by) => {
-    const response = await setQuantity(item.dish_id, item.quantity + by);
-    if (!response.ok) alert(await problem(response));
-  };
+  const change = (item, by) => inTurn(() => by > 0 ? addDish(item.dish_id) : removeOne(item.dish_id));
   $("cart").replaceChildren(
     el("p", { className: "meta", textContent: "From " + cart.restaurant_name }),
     ...cart.items.map(i => el("div", { className: "row", style: "margin-bottom:8px" },
@@ -386,12 +441,14 @@ async function checkout() {
     ...p.items.map(i => el("div", { className: "row" }, el("span", { textContent: i.quantity + " x " + i.name }), el("span", { textContent: "Rs " + i.line_total }))),
     el("div", { className: "row" }, el("strong", { textContent: "To pay" }), el("strong", { textContent: "Rs " + p.total })),
     el("label", { className: "meta" }, "Delivery address (required)", address),
+    el("p", { className: "error", id: "addressError", role: "alert" }),
     el("p", { className: "meta", textContent: p.note }),
     el("div", { className: "row", style: "margin-top:10px" }, button("Back", refreshCart, "ghost"), button("Place order", () => place(p, saved, address.value.trim()), "")));
+  address.oninput = () => $("addressError").textContent = "";
 }
 
 async function place(p, saved, address) {
-  if (!address) return alert("Please enter a delivery address.");
+  if (!address) return $("addressError").textContent = "Delivery address required";
   if (p.needs_extra_confirmation && !confirm("This order is Rs " + p.total + ", above Rs 2000. Are you sure?")) return;
   if (address !== (saved.address || "")) {
     const update = await api("PUT", "/api/profile", { ...saved, address });
@@ -402,7 +459,14 @@ async function place(p, saved, address) {
   }
   const response = await api("POST", "/api/orders", { confirmation_id: p.confirmation_id, confirm_large_order: p.needs_extra_confirmation });
   if (!response.ok) alert(await problem(response));
-  else loadOrders();
+  else {
+    const order = await response.json();
+    $("placed").hidden = false;
+    $("placed").replaceChildren(el("h3", { textContent: "Order placed ✓" }),
+      el("div", { textContent: "Order ID: " + order.order_id + "\nDeliver to: " + order.address + "\nArriving in about " + order.eta_minutes + " min (demo)\nTotal: Rs " + order.total }),
+      button("Close", () => $("placed").hidden = true, "small ghost"));
+    loadOrders();
+  }
   refreshCart();
 }
 
@@ -417,7 +481,7 @@ async function loadOrders() {
   $("tracker").replaceChildren(el("h3", { textContent: "Your orders" }), ...list.map(order => el("div", { className: "order" },
     el("div", { className: "status", textContent: order.status_label + (order.eta_minutes ? " · about " + order.eta_minutes + " min" : "") }),
     el("div", { textContent: order.items.map(i => i.quantity + " x " + i.name).join(", ") }),
-    el("div", { className: "meta", textContent: "Rs " + order.total + " · demo order" }),
+    el("div", { className: "meta", textContent: "Rs " + order.total + " · " + order.order_id + " · " + order.address }),
     ["PLACED", "ACCEPTED"].includes(order.status) ? button("Cancel order", async () => {
       const r = await api("POST", "/api/orders/" + order.order_id + "/cancel");
       if (!r.ok) alert(await problem(r));
@@ -442,10 +506,12 @@ function readable(e) {
 
 function addressForm() {
   const input = el("input", { maxLength: 200, autocomplete: "street-address", placeholder: "House, street, area" });
-  const form = el("form", { className: "row" }, input, el("button", { className: "small", textContent: "Save and continue" }));
+  const error = el("p", { className: "error", role: "alert" });
+  const form = el("form", {}, el("div", { className: "row" }, input, el("button", { className: "small", textContent: "Save and continue" })), error);
   form.onsubmit = async event => {
     event.preventDefault();
-    if (!input.value.trim() || $("send").disabled) return;
+    if (!input.value.trim()) return error.textContent = "Delivery address required";
+    if ($("send").disabled) return;
     const saved = await (await api("GET", "/api/profile")).json();
     const response = await api("PUT", "/api/profile", { ...saved, address: input.value.trim() });
     if (!response.ok) return alert(await problem(response));

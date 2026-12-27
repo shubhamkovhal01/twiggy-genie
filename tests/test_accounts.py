@@ -67,3 +67,15 @@ def test_a_new_address_keeps_the_cart_and_history_lists_orders(client):
     client.post("/api/orders", json={"confirmation_id": bill["confirmation_id"]}, headers=headers)
     history = client.get("/api/orders", headers=headers).json()
     assert [order["address"] for order in history] == ["12 New Road"]
+
+
+def test_name_login_and_logout(client):
+    body = {"email": "name@example.com", "password": "password123", "diet": "veg", "city": "Pune", "name": "Shubham"}
+    assert client.post("/api/auth/signup", json=body).status_code == 200
+    wrong = client.post("/api/auth/login", json={"email": body["email"], "password": "password999"})
+    assert wrong.status_code == 401
+    token = client.post("/api/auth/login", json={k: body[k] for k in ("email", "password")}).json()["token"]
+    headers = {"Authorization": "Bearer " + token}
+    assert client.get("/api/profile", headers=headers).json()["name"] == "Shubham"
+    client.post("/api/auth/logout", headers=headers)
+    assert client.get("/api/profile", headers=headers).status_code == 401

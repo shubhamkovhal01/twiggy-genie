@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field, StrictBool, StrictInt
@@ -130,6 +130,31 @@ def chat(
 ):
     events = genie.stream(user.id, auth.credentials, body.message)
     return StreamingResponse(events, media_type="application/x-ndjson")
+
+
+def public_url(request):
+    scheme = request.headers.get("x-forwarded-proto", request.url.scheme)  # Vercel ends https for us
+    return f"{scheme}://{request.headers['host']}"
+
+
+@app.get("/.well-known/oauth-protected-resource")
+@app.get("/.well-known/oauth-protected-resource/mcp")
+def protected_resource(request: Request):
+    """RFC 9728. No authorization_servers: there is no OAuth, only a Bearer token header."""
+    base = public_url(request)
+    return {"resource": f"{base}/mcp", "resource_name": "Twiggy",
+            "bearer_methods_supported": ["header"], "resource_documentation": f"{base}/.well-known/mcp.json"}
+
+
+@app.get("/.well-known/mcp.json")
+def mcp_card(request: Request):
+    base = public_url(request)
+    return {"name": "Twiggy", "description": "Order food from Twiggy", "endpoint": f"{base}/mcp",
+            "transport": "streamable-http",
+            "authentication": {"type": "bearer", "header": "Authorization: Bearer <token>",
+                               "token_endpoint": {"method": "POST", "url": f"{base}/api/eval/token",
+                                                  "body": {"diet": "veg", "allergens": [], "city": "Pune",
+                                                           "budget": 500}}}}
 
 
 @app.get("/", include_in_schema=False)

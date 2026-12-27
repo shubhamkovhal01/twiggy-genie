@@ -99,3 +99,11 @@ class Chat(Base):
     turns: Mapped[list] = mapped_column(JSON)  # recent conversation, kept on the server
     pending: Mapped[str | None]  # confirmation id waiting for the user's "yes"
     large_ok: Mapped[bool] = mapped_column(default=False)  # first yes for a large order
+
+class UserName(Base):
+    """Display name, in its own table so older databases need no migration."""
+
+    __tablename__ = "user_names"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    name: Mapped[str]

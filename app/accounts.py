@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import find_user, hash_token
 from app.db import engine
-from app.models import CartItem, Chat, LoginToken, Restaurant, User
+from app.models import CartItem, Chat, LoginToken, Restaurant, User, UserName
 from app.safety import clean_allergens
 
 router = APIRouter()
@@ -54,6 +54,7 @@ class Profile(BaseModel):
     city: str
     budget: int = Field(500, gt=0)
     address: str | None = Field(None, max_length=200)
+    name: str | None = Field(None, max_length=40)
 
 
 class Login(BaseModel):
@@ -78,6 +79,20 @@ def checked_profile(session, profile):
         raise HTTPException(422, f"we do not deliver in {profile.city}")
     return {"diet": profile.diet, "allergens": allergens, "city": city, "budget": profile.budget,
             "address": (profile.address or "").strip() or None}
+
+
+def save_name(session, user, name):
+    """None means "leave it as it is"; an empty name means Guest."""
+    if name is None:
+        return
+    row = session.get(UserName, user.id)
+    if not name.strip():
+        if row:
+            session.delete(row)
+    elif row:
+        row.name = name.strip()
+    else:
+        session.add(UserName(user_id=user.id, name=name.strip()))
 
 
 def new_login(session, user):
@@ -109,6 +124,7 @@ def sign_up(body: SignUp, session: Session = Depends(get_session)):
         session.commit()
     except IntegrityError:  # two sign-ups at the same moment
         raise taken
+    save_name(session, user, body.name)
     return new_login(session, user)
 
 
@@ -130,14 +146,15 @@ def log_out(
     return {"ok": True}
 
 
-def show_profile(user):
-    return {"email": user.email, "diet": user.diet, "allergens": user.allergens,
+def show_profile(session, user):
+    row = session.get(UserName, user.id)
+    return {"name": row.name if row else None, "email": user.email, "diet": user.diet, "allergens": user.allergens,
             "city": user.city, "budget": user.budget, "address": user.address}
 
 
 @router.get("/api/profile")
-def get_profile(user: User = Depends(current_user)):
-    return show_profile(user)
+def get_profile(user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return show_profile(session, user)
 
 
 @router.put("/api/profile")
@@ -155,5 +172,6 @@ def update_profile(
         session.execute(delete(Chat).where(Chat.user_id == user.id))
     elif chat := session.get(Chat, user.id):
         chat.pending = None  # a new address needs a new bill before "yes"
+    save_name(session, user, profile.name)
     session.commit()
-    return show_profile(user)
+    return show_profile(session, user)

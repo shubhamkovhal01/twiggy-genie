@@ -183,3 +183,18 @@ def test_hinglish_no_or_a_change_places_nothing(client, model):
     for message in ("nahi", "haan but kam teekha", "mat karo"):
         assert not genie.is_yes(message)
     assert not genie.is_hinglish("I want something spicy, do not add dairy to me")
+
+
+def test_reply_language_follows_the_users_message(client, monkeypatch):
+    headers = new_user(client)
+    seen = []
+
+    async def fake(contents, declarations):
+        seen.append(genie.system_prompt().splitlines()[-1])
+        return {"role": "model", "parts": [{"text": "ok"}]}
+
+    monkeypatch.setattr(genie, "ask_model", fake)
+    say(client, headers, "something nice")
+    say(client, headers, "mujhe kuch teekha chahiye")
+    say(client, headers, "something nice")
+    assert ["English only" in line for line in seen] == [True, False, True]

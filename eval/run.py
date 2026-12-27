@@ -1,7 +1,6 @@
 """Run the sample intents through Genie, end to end, and report how it did.
 
     python -m eval.run              all 40 intents
-    python -m eval.run --ids 5,11   only these
 
 It uses the real Gemini model, but a throwaway local database, never Neon.
 """
@@ -158,6 +157,8 @@ def run_intent(client, intent):
     broken = violations(intent, cart, orders)
     if ordered_without_yes:
         broken.append("ordered without a yes")
+    if any(genie.is_hinglish(t["genie"]) and not genie.is_hinglish(t["user"]) for t in turns):
+        broken.append("replied in Hinglish to an English message")
     if can_be_met(intent) and any(NOTHING.search(t["genie"]) for t in turns):
         broken.append("said nothing was available when safe food exists")
 

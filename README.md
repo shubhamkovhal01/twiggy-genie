@@ -152,9 +152,5 @@ Limits of this score: it is our own checker on the 40 public intents, and for re
 
 ## AI usage log
  
-The app's chat agent runs on Google Gemini. I built this solo between 22 and 27 December 2026, with Claude (Anthropic) as my coding assistant. Claude wrote most of the code. I decided what to build, ran it, tested it as a user, and pushed for changes where it fell short. I went through the code with Claude and asked how it works.
- 
-**What I contributed**
- 
-Built solo between 22–27 December 2026 with Claude (Anthropic) as a coding assistant. Product decisions, guardrail requirements, testing, evals and deployment verification were mine; I reviewed the code and can explain how it works.
+The app's chat agent runs on Google Gemini. Built solo between 22–27 December 2026 with Claude (Anthropic) as a coding assistant. Product decisions, guardrail requirements, testing, evals and deployment verification were mine; I reviewed the code and can explain how it works.
  
